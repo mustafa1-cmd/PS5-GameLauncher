@@ -16,6 +16,7 @@ const { DiscordBridge } = require('./discord');
 const { SteamFriends } = require('./steamfriends');
 const { SteamAchievements } = require('./achievements');
 const { Updater } = require('./updater');
+const { Ps5EmulatorManager } = require('./ps5emulators');
 const { OverlayManager } = require('./overlay');
 const { GameMonitor } = require('./gamemonitor');
 const { SoundPacks } = require('./soundpacks');
@@ -332,6 +333,7 @@ function start() {
   const steamFriends = new SteamFriends({ file: path.join(dataDir, 'steamfriends.json'), send, system });
   const achievements = new SteamAchievements({ send, friends: steamFriends, library, enabled: () => settings.data.steamAchievements !== false });
   const updater = new Updater({ send, settings });
+  const ps5Emulators = new Ps5EmulatorManager({ app, shell, send, dataDir: path.join(dataDir, 'PS5Emulators') });
   const ytdlp = new YtDlp({ dataDir, settings, send });
   const themeMusic = new ThemeMusic({ dataDir, ytdlp, send });
   // Game theme music starts on when setup installed yt-dlp (its Extras page);
@@ -1129,6 +1131,9 @@ function start() {
     }
     return out;
   }
+  ipcMain.handle('ps5emu:state', () => ps5Emulators.state());
+  ipcMain.handle('ps5emu:install', (_e, id) => ps5Emulators.install(id));
+  ipcMain.handle('ps5emu:openFolder', (_e, id) => ps5Emulators.openFolder(id));
   ipcMain.handle('emulators:info', () => emulatorInfo());
   // The controllers connected now, for the players' choices.
   ipcMain.handle('emulators:pads', async () => emulators.describePads(await system.request('gamepads', {}, 4000).catch(() => [])));
