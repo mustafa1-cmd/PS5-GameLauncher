@@ -286,7 +286,10 @@ class Ps5EmulatorManager {
       stdio: 'ignore',
       windowsHide: false,
     });
-    child.once('error', () => {});
+    await new Promise((resolve, reject) => {
+      child.once('spawn', resolve);
+      child.once('error', reject);
+    });
     child.unref();
     return { id, executable: exe, game: gamePath || null, started: true };
   }
