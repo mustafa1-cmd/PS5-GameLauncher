@@ -46,11 +46,11 @@ test('rejects a missing SHA-256 digest and non-GitHub download URLs', () => {
 
   assert.throws(() => selectWindowsAsset({
     assets: [{ name: 'sharpemu-win-x64.zip', browser_download_url: 'https://example.com/a.zip', digest }],
-  }, 'sharpemu'), /official project.*GitHub Releases/i);
+  }, 'sharpemu'), /official GitHub Releases/i);
 
   assert.throws(() => selectWindowsAsset({
     assets: [{ name: 'sharpemu-win-x64.zip', browser_download_url: 'https://github.com/other/repo/releases/download/v1/a.zip', digest }],
-  }, 'sharpemu'), /official project.*GitHub Releases/i);
+  }, 'sharpemu'), /official GitHub Releases/i);
 });
 
 test('rejects unknown projects and unsafe release tags', () => {
