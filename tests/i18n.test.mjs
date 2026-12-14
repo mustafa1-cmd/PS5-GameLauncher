@@ -11,6 +11,9 @@ test('Arabic locale translates text while preserving the English LTR interface l
   assert.equal(document.documentElement.lang, 'ar');
   assert.equal(document.documentElement.dir, 'ltr');
   assert.equal(i18n.t('Settings'), 'الإعدادات');
+  assert.equal(i18n.t('Game Store'), 'متجر الألعاب');
+  assert.equal(i18n.t('Read-only source'), 'مصدر للعرض فقط');
+  assert.equal(i18n.t('Reload'), 'إعادة التحميل');
   assert.equal(i18n.t('System Software'), 'برنامج النظام');
   assert.equal(i18n.t('Launch {name}', { name: 'KytyPS5' }), 'تشغيل KytyPS5');
   assert.equal(i18n.t('price|Free'), 'مجاني');
