@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ar from '../renderer/js/locales/ar.js';
 
 globalThis.document = { documentElement: {} };
 
@@ -24,4 +25,13 @@ test('switching languages keeps the layout LTR', async () => {
   assert.equal(document.documentElement.lang, 'en');
   assert.equal(document.documentElement.dir, 'ltr');
   assert.equal(i18n.t('Settings'), 'Settings');
+});
+
+
+test('Arabic translations preserve every interpolation placeholder', () => {
+  for (const [source, translated] of Object.entries(ar)) {
+    const sourceVars = (source.match(/\\{\\w+\\}/g) || []).sort();
+    const translatedVars = (translated.match(/\\{\\w+\\}/g) || []).sort();
+    assert.deepEqual(translatedVars, sourceVars, 'placeholder mismatch for: ' + source);
+  }
 });
