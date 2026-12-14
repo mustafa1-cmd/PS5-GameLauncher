@@ -215,9 +215,13 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     let destination = project_dir.join(&tag);
     fs::create_dir_all(&project_dir).map_err(|e| e.to_string())?;
     if destination.is_dir() {
-        fs::write(project_dir.join("current.json"), serde_json::to_vec_pretty(&json!({ "tag": tag } )).map_err(|e| e.to_string())?)
-            .map_err(|e| e.to_string())?;
-        return Ok(json!({ "id": p.id, "name": p.name, "version": tag, "dir": destination.to_string_lossy(), "alreadyInstalled": true }));
+        if contains_windows_executable(&destination)? {
+            fs::write(project_dir.join("current.json"), serde_json::to_vec_pretty(&json!({ "tag": tag } )).map_err(|e| e.to_string())?)
+                .map_err(|e| e.to_string())?;
+            return Ok(json!({ "id": p.id, "name": p.name, "version": tag, "dir": destination.to_string_lossy(), "alreadyInstalled": true }));
+        }
+        // Do not reuse an interrupted or invalid install directory.
+        fs::remove_dir_all(&destination).map_err(|e| e.to_string())?;
     }
 
     let asset_name = asset["name"].as_str().unwrap_or("");
