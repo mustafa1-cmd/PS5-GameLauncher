@@ -794,3 +794,47 @@ body.reduce-motion .sa-scroller {
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
+
+
+/* Source toolbar and browser controls, kept within the store's native frame. */
+.st-source-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.8rem;
+}
+.st-source-title {
+  margin-right: 0.8rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+.st-source-status {
+  margin-right: auto;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.4rem;
+  background: rgba(102, 192, 244, 0.12);
+  color: #8fcaed;
+  font-size: 1.35rem;
+}
+.st-source-control {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.4rem;
+  color: #c7d5e0;
+  background: #202b38;
+  --fx-r: 0.4rem;
+  --fx-gap: 0.3rem;
+}
+.st-source-control svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.st-source-control.focused {
+  color: #fff;
+  background: #2a475e;
+}
