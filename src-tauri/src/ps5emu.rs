@@ -115,6 +115,28 @@ fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_data_dir().map(|p| p.join("PS5Emulators")).map_err(|e| e.to_string())
 }
 
+fn contains_windows_executable(root: &Path) -> Result<bool, String> {
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(directory) = pending.pop() {
+        let entries = fs::read_dir(&directory).map_err(|e| e.to_string())?;
+        for entry in entries {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let file_type = entry.file_type().map_err(|e| e.to_string())?;
+            if file_type.is_file()
+                && entry.path().extension().and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("exe"))
+            {
+                return Ok(true);
+            }
+            // Do not follow symlinks while inspecting extracted archives.
+            if file_type.is_dir() {
+                pending.push(entry.path());
+            }
+        }
+    }
+    Ok(false)
+}
+
 fn installed(p: &'static Project, base: &Path) -> Option<(String, PathBuf)> {
     let manifest = fs::read_to_string(base.join(p.id).join("current.json")).ok()?;
     let value: Value = serde_json::from_str(&manifest).ok()?;
@@ -295,6 +317,9 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
         }
         if fs::read_dir(&stage_for_extract).map_err(|e| e.to_string())?.next().is_none() {
             return Err("The release archive was empty.".into());
+        }
+        if !contains_windows_executable(&stage_for_extract)? {
+            return Err("The release archive contains no Windows executable. It was not installed.".into());
         }
         Ok(())
     }).await.map_err(|e| e.to_string())?;
