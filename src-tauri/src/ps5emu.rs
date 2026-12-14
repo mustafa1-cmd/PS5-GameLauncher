@@ -11,6 +11,7 @@ use std::{
     process::Command,
 };
 use tauri::{AppHandle, Manager};
+use std::os::windows::process::CommandExt;
 
 struct Project {
     id: &'static str,
@@ -195,7 +196,7 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     }
 
     let asset_name = asset["name"].as_str().unwrap_or("");
-    if asset_name.is_empty() || asset_name.contains(['/', '\\']) || asset_name.contains("..") {
+    if asset_name.is_empty() || asset_name.contains('/') || asset_name.contains('\\') || asset_name.contains("..") {
         return Err("The release asset name is invalid.".into());
     }
     let download_url = asset["browser_download_url"].as_str().unwrap_or("").to_string();
@@ -219,7 +220,7 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
         );
         let status = Command::new(powershell())
             .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script])
-            .windows_hide(true)
+            .creation_flags(0x08000000)
             .status()
             .map_err(|e| format!("Could not start the Windows downloader: {e}"))?;
         if !status.success() {
@@ -264,7 +265,7 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
         );
         let status = Command::new(powershell())
             .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script])
-            .windows_hide(true)
+            .creation_flags(0x08000000)
             .status()
             .map_err(|e| format!("Could not start archive extraction: {e}"))?;
         if !status.success() {
@@ -283,7 +284,7 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     let manifest_tmp = project_dir.join("current.tmp");
     fs::write(&manifest_tmp, serde_json::to_vec_pretty(&json!({
         "tag": tag,
-        "installedAt": now_iso(),
+        "installedAtUnixMs": now_unix_ms(),
     })).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     fs::rename(&manifest_tmp, project_dir.join("current.json")).map_err(|e| e.to_string())?;
     let _ = fs::remove_file(&archive);
@@ -291,10 +292,10 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     Ok(json!({ "id": p.id, "name": p.name, "version": tag, "dir": destination.to_string_lossy(), "alreadyInstalled": false }))
 }
 
-fn now_iso() -> String {
+fn now_unix_ms() -> u128 {
     // Millisecond precision is sufficient for an installation manifest.
     let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
-    format!("{millis}")
+    millis
 }
 
 pub fn open_folder(app: &AppHandle, id: &str) -> Result<Value, String> {
