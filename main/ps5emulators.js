@@ -244,8 +244,10 @@ class Ps5EmulatorManager {
       await fs.promises.rm(destination, { recursive: true, force: true });
       await fs.promises.rename(stage, destination);
       const manifestTmp = path.join(base, 'current.tmp');
+      const manifestPath = path.join(base, 'current.json');
       await fs.promises.writeFile(manifestTmp, JSON.stringify({ tag, installedAt: new Date().toISOString() }, null, 2));
-      await fs.promises.rename(manifestTmp, path.join(base, 'current.json'));
+      await fs.promises.rm(manifestPath, { force: true });
+      await fs.promises.rename(manifestTmp, manifestPath);
       this.progress(id, 'complete', 1, 'Installation complete');
       return { id, name: project.name, version: tag, dir: destination, alreadyInstalled: false };
     } catch (error) {
