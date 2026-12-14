@@ -9,8 +9,9 @@ import pt from './locales/pt.js';
 import ru from './locales/ru.js';
 import vi from './locales/vi.js';
 import zh from './locales/zh.js';
+import ar from './locales/ar.js';
 
-const TABLES = { de, es, fr, pt, ru, vi, zh };
+const TABLES = { de, es, fr, pt, ru, vi, zh, ar };
 
 export const LANGUAGES = [
   { value: 'auto', label: 'System Language' },
@@ -22,6 +23,7 @@ export const LANGUAGES = [
   { value: 'ru', label: 'Русский' },
   { value: 'vi', label: 'Tiếng Việt' },
   { value: 'zh', label: '中文（简体）' },
+  { value: 'ar', label: 'العربية' },
 ];
 
 let table = null;
@@ -34,6 +36,7 @@ export function setLanguage(value) {
   lang = code;
   table = TABLES[code] || null;
   document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
 }
 
 export function language() {
