@@ -1,6 +1,6 @@
 // Interface language. Strings are written in English in the code and looked
 // up here by their English text; anything without a translation stays in
-// English. Arabic changes text only: the application layout always remains LTR.
+// English. Arabic uses RTL layout while technical values remain LTR-isolated.
 
 import de from './locales/de.js';
 import es from './locales/es.js';
@@ -36,8 +36,8 @@ export function setLanguage(value) {
   lang = code;
   table = TABLES[code] || null;
   document.documentElement.lang = code;
-  // Keep the original English layout direction for every language.
-  document.documentElement.dir = 'ltr';
+  // Arabic reads right-to-left; other languages keep the original LTR layout.
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
 }
 
 export function language() {
