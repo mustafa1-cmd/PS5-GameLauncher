@@ -48,7 +48,7 @@ async function hasWindowsExecutable(directory) {
     const current = pending.pop();
     const entries = await fs.promises.readdir(current, { withFileTypes: true });
     for (const entry of entries) {
-      if (entry.isFile() && /\\.exe$/i.test(entry.name)) return true;
+      if (entry.isFile() && /\.exe$/i.test(entry.name)) return true;
       if (entry.isDirectory()) pending.push(path.join(current, entry.name));
     }
   }
