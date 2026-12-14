@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
 - **In-game overlay**: the same quick menu on top of a running game, with **Close Game**. While it's open, games without anti-cheat are paused.
 - **Continue**: when a game is running, Play becomes Continue and brings it back to the front. Only one game runs at a time.
 - **Settings**: a two-pane page per category, PS5 style, over the animated theme background. It starts with a **User Guide** that walks through connecting Discord, setting up SteamGridDB artwork, and what to do when a monitor doesn't show up in Brightness.
-- **Languages**: English, Deutsch, Español, Português, Français, Русский, Tiếng Việt, 简体中文 and العربية (**Settings › System › Language**). By default it follows the Windows language. Arabic translates the text while keeping the original English left-to-right layout unchanged.
+- **Languages**: English, Deutsch, Español, Português, Français, Русский, Tiếng Việt, 简体中文 and العربية (**Settings › System › Language**). By default it follows the Windows language. Arabic uses a right-to-left interface and text direction; paths, URLs, versions and numeric identifiers remain left-to-right for readability.
 - **Windows controls**:
   - media playing anywhere on the PC, with cover art;
   - system volume and mute;
