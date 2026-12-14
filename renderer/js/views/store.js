@@ -601,7 +601,22 @@ class SuperPSXPage {
     this.web.setAttribute('src', 'https://www.superpsx.com/');
     this.webBox.append(this.web);
     this.el.append(this.note, this.webBox);
-    this.web.addEventListener('dom-ready', () => this.webBox.classList.remove('loading'));
+    this.web.addEventListener('dom-ready', () => {
+      this.webBox.classList.remove('loading');
+      // Keep SuperPSX content in the launcher's Steam-like dark visual language.
+      const skin = `
+        :root { color-scheme: dark !important; }
+        html, body { background: #1b2838 !important; color: #c7d5e0 !important; font-family: Arial, sans-serif !important; }
+        body, #page, .site, .site-content, .content-area, main { background-color: #1b2838 !important; color: #c7d5e0 !important; }
+        header, .site-header, nav, .main-navigation, .wp-block-navigation { background: #171a21 !important; color: #c7d5e0 !important; border-color: #2a475e !important; }
+        article, .post, .entry, .entry-content, .widget, .sidebar, .wp-block-post, .wp-block-group, .card { background-color: #202b38 !important; color: #c7d5e0 !important; border-color: #2a475e !important; border-radius: 6px !important; }
+        h1, h2, h3, h4, .entry-title, .page-title { color: #fff !important; }
+        a { color: #66c0f4 !important; }
+        img { border-radius: 4px !important; }
+        input, select, textarea, button { background-color: #2a475e !important; color: #fff !important; border-color: #3b617c !important; }
+      `;
+      this.web.executeJavaScript(`(() => { const style = document.createElement('style'); style.textContent = ${JSON.stringify(skin)}; document.head.append(style); })()`).catch(() => {});
+    });
     this.web.addEventListener('did-start-navigation', (e) => {
       if (e.isMainFrame && !e.isInPlace) this.webBox.classList.add('loading');
     });
