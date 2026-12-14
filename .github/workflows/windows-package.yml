@@ -9,6 +9,8 @@ on:
       - "main/**"
       - "renderer/**"
       - "scripts/**"
+      - "src-tauri/**"
+      - "build/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/windows-package.yml"
@@ -19,6 +21,8 @@ on:
       - "main/**"
       - "renderer/**"
       - "scripts/**"
+      - "src-tauri/**"
+      - "build/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/windows-package.yml"
@@ -29,7 +33,7 @@ permissions:
 jobs:
   windows-package:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -40,18 +44,33 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install NSIS
+        uses: negrutiu/nsis-install@v2
+        with:
+          distro: official
+          register-path: true
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Windows installer and portable ZIP
-        run: npm run dist
+      - name: Build Rust Windows release
+        run: npm run dist:rust
 
-      - name: Upload Windows packages
+      - name: Upload Rust Windows packages
         uses: actions/upload-artifact@v4
         with:
-          name: PS5-Game-Launcher-Windows
+          name: PS5-Game-Launcher-Windows-Rust
           path: |
-            dist/*.exe
-            dist/*.zip
+            dist/rust/*.exe
+            dist/rust/*.zip
+            dist/rust/latest.yml
           if-no-files-found: error
           retention-days: 14
