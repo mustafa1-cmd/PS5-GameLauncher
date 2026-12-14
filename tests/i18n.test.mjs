@@ -14,7 +14,7 @@ test('Arabic locale translates text while preserving the English LTR layout', as
   assert.equal(i18n.t('Launch {name}', { name: 'KytyPS5' }), 'تشغيل KytyPS5');
   assert.equal(i18n.t('price|Free'), 'مجاني');
   assert.equal(i18n.t('Sort by: {sort}', { sort: 'الأحدث' }), 'ترتيب حسب: الأحدث');
-  assert.equal(i18n.t('Games found in\\n{folder}\\nwill be removed from the library.', { folder: 'C:\\\\Games' }), 'ستُزال الألعاب الموجودة في المجلد التالي من المكتبة:\\nC:\\\\Games');
+  assert.equal(i18n.t('Games found in\n{folder}\nwill be removed from the library.', { folder: 'C:\\Games' }), 'ستُزال الألعاب الموجودة في المجلد التالي من المكتبة:\nC:\\Games');
 });
 
 test('switching languages keeps the layout LTR', async () => {
