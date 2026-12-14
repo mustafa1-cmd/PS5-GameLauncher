@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { safeReleaseTag, selectWindowsAsset } = require('../main/ps5emulators.js');
+const { safeReleaseTag, selectWindowsAsset, hasWindowsExecutable } = require('../main/ps5emulators.js');
 
 const digest = 'sha256:' + 'a'.repeat(64);
 
@@ -59,4 +62,18 @@ test('rejects unknown projects and unsafe release tags', () => {
   assert.equal(safeReleaseTag('release-2026_12'), true);
   assert.equal(safeReleaseTag('../outside'), false);
   assert.equal(safeReleaseTag('tag with spaces'), false);
+});
+
+
+test('requires an executable in the extracted Windows release payload', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ps5emu-archive-check-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+
+  await fs.mkdir(path.join(root, 'config'), { recursive: true });
+  await fs.writeFile(path.join(root, 'config', 'settings.json'), '{}');
+  assert.equal(await hasWindowsExecutable(root), false);
+
+  await fs.mkdir(path.join(root, 'release', 'bin'), { recursive: true });
+  await fs.writeFile(path.join(root, 'release', 'bin', 'Emulator.EXE'), 'fixture');
+  assert.equal(await hasWindowsExecutable(root), true);
 });
