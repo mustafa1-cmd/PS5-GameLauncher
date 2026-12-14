@@ -4,12 +4,12 @@ import ar from '../renderer/js/locales/ar.js';
 
 globalThis.document = { documentElement: {} };
 
-test('Arabic locale translates text while preserving the English LTR layout', async () => {
+test('Arabic locale translates text and enables RTL layout', async () => {
   const i18n = await import('../renderer/js/i18n.js');
   i18n.setLanguage('ar');
   assert.equal(i18n.language(), 'ar');
   assert.equal(document.documentElement.lang, 'ar');
-  assert.equal(document.documentElement.dir, 'ltr');
+  assert.equal(document.documentElement.dir, 'rtl');
   assert.equal(i18n.t('Settings'), 'الإعدادات');
   assert.equal(i18n.t('System Software'), 'برنامج النظام');
   assert.equal(i18n.t('Launch {name}', { name: 'KytyPS5' }), 'تشغيل KytyPS5');
