@@ -177,4 +177,11 @@ export default {
   "Release information is currently unavailable.": "معلومات الإصدار غير متاحة حالياً.",
   "These PS5 projects are experimental and may only boot some games. Installations come from official GitHub releases and are SHA-256 checked. Games, system software and keys are not included. Use only files you are legally entitled to use.": "مشاريع PS5 هذه تجريبية وقد تتمكن من تشغيل بعض الألعاب فقط. تأتي التثبيتات من إصدارات GitHub الرسمية ويتم التحقق منها باستخدام SHA-256. لا تتضمن ألعاباً أو برامج نظام أو مفاتيح. استخدم الملفات التي يحق لك استخدامها قانونياً فقط.",
   "Downloading… {p}%": "جارٍ التنزيل… {p}%",
+  "Choose {name} Program": "اختيار برنامج {name}",
+  "Choose a PS5 Game File": "اختيار ملف لعبة PS5",
+  "Launch {name}": "تشغيل {name}",
+  "{name} started": "تم تشغيل {name}",
+  "The selected game was passed to SharpEmu.": "تم تمرير اللعبة المختارة إلى SharpEmu.",
+  "The emulator is open. Choose your legally obtained games in its own interface.": "تم فتح المحاكي. اختر ألعابك التي تملكها قانونياً من داخل واجهته.",
+  "Couldn’t start {name}": "تعذّر تشغيل {name}",
 };
