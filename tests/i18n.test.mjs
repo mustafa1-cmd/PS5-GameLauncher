@@ -11,6 +11,8 @@ test('Arabic locale translates text while preserving the English LTR layout', as
   assert.equal(document.documentElement.dir, 'ltr');
   assert.equal(i18n.t('Settings'), 'الإعدادات');
   assert.equal(i18n.t('System Software'), 'برنامج النظام');
+  assert.equal(i18n.t('Launch {name}', { name: 'KytyPS5' }), 'تشغيل KytyPS5');
+  assert.equal(i18n.t('price|Free'), 'Free');
 });
 
 test('switching languages keeps the layout LTR', async () => {
