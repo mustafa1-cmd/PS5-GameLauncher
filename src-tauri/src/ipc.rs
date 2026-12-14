@@ -1045,6 +1045,9 @@ pub async fn dispatch(app: AppHandle, from: String, channel: &str, args: Vec<Val
             crate::legendary::control(&app, app_name, &s_or_empty(&arg(&args, 1)))?;
             Ok(steamdownloads::public_state(&app))
         }
+        "ps5emu:state" => crate::ps5emu::state(&app).await,
+        "ps5emu:install" => crate::ps5emu::install(&app, &arg_str(&args, 0)).await,
+        "ps5emu:openFolder" => crate::ps5emu::open_folder(&app, &arg_str(&args, 0)),
         "downloads:openSteam" => {
             winapi::open_external("steam://open/downloads");
             Ok(Value::Null)
