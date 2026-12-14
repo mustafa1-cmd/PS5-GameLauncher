@@ -100,8 +100,9 @@ fn windows_asset(p: &'static Project, release: &Value) -> Result<Value, String> 
         .find(|a| a["name"].as_str().unwrap_or("").to_ascii_lowercase().ends_with(&suffix))
         .ok_or_else(|| format!("No official Windows x64 archive was attached to {}'s latest release.", p.name))?;
     let url = asset["browser_download_url"].as_str().unwrap_or("");
-    if !url.starts_with("https://github.com/") {
-        return Err("The release asset is not hosted on the official GitHub download domain.".into());
+    let official_release_prefix = format!("https://github.com/{}/releases/download/", p.repo);
+    if !url.starts_with(&official_release_prefix) {
+        return Err("The release asset is not hosted in this project's official GitHub Releases.".into());
     }
     let digest = asset["digest"].as_str().unwrap_or("");
     if !digest.strip_prefix("sha256:").is_some_and(|h| h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit())) {
