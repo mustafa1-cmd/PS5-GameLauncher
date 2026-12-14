@@ -71,13 +71,10 @@ jobs:
       - name: Verify installer, portable ZIP and update metadata
         run: node scripts/verify-rust-release.js
 
-      - name: Upload Rust Windows packages
+      - name: Upload Setup.exe only
         uses: actions/upload-artifact@v6
         with:
-          name: PS5-Game-Launcher-Windows-Rust
-          path: |
-            dist/rust/*.exe
-            dist/rust/*.zip
-            dist/rust/latest.yml
+          name: PS5-Game-Launcher-Setup-EXE
+          path: dist/rust/*Setup*.exe
           if-no-files-found: error
           retention-days: 14
