@@ -215,9 +215,9 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     let archive_for_download = archive.clone();
     progress(app, p.id, "downloading", Some(0.0), "Downloading official release…");
 
-    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+    let download_result = tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         let script = format!(
-            "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri {} -OutFile {} -UseBasicParsing",
+            "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri {} -OutFile {} -UseBasicParsing -TimeoutSec 1800",
             ps_quote(&url_for_download), ps_quote(&archive_for_download.to_string_lossy())
         );
         let mut child = Command::new(powershell())
@@ -264,7 +264,12 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
             return Err("SHA-256 verification failed. The archive was deleted and was not installed.".into());
         }
         Ok(())
-    }).await.map_err(|e| e.to_string())??;
+    }).await.map_err(|e| e.to_string())?;
+    if let Err(error) = download_result {
+        let _ = fs::remove_file(&archive);
+        progress(app, p.id, "error", None, &error);
+        return Err(error);
+    }
 
     progress(app, p.id, "verifying", Some(1.0), "SHA-256 verified");
     let _ = fs::remove_dir_all(&stage);
@@ -273,7 +278,7 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
 
     let archive_for_extract = archive.clone();
     let stage_for_extract = stage.clone();
-    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+    let extract_result = tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         let script = format!(
             "Expand-Archive -LiteralPath {} -DestinationPath {} -Force",
             ps_quote(&archive_for_extract.to_string_lossy()),
@@ -291,7 +296,13 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
             return Err("The release archive was empty.".into());
         }
         Ok(())
-    }).await.map_err(|e| e.to_string())??;
+    }).await.map_err(|e| e.to_string())?;
+    if let Err(error) = extract_result {
+        let _ = fs::remove_dir_all(&stage);
+        let _ = fs::remove_file(&archive);
+        progress(app, p.id, "error", None, &error);
+        return Err(error);
+    }
 
     if destination.exists() {
         fs::remove_dir_all(&destination).map_err(|e| e.to_string())?;
