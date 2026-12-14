@@ -589,6 +589,28 @@ const TABS = [
 class SuperPSXPage {
   constructor() {
     this.el = h('section', { class: 'st-page st-source-page' });
+    this.toolbar = h('div', { class: 'st-source-toolbar' });
+    this.sourceTitle = h('div', { class: 'st-source-title', text: 'SUPERPSX' });
+    this.sourceStatus = h('div', { class: 'st-source-status', text: t('Read-only source') });
+    this.backBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Back'),
+      html: icon('arrow-left'),
+      onclick: () => this.web && this.web.canGoBack() && this.web.goBack(),
+    });
+    this.forwardBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Forward'),
+      html: icon('arrow-right'),
+      onclick: () => this.web && this.web.canGoForward() && this.web.goForward(),
+    });
+    this.reloadBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Reload'),
+      html: icon('refresh'),
+      onclick: () => this.web && this.web.reload(),
+    });
+    this.toolbar.append(this.sourceTitle, this.sourceStatus, this.backBtn, this.forwardBtn, this.reloadBtn);
     this.note = h('div', {
       class: 'st-source-note',
       text: t('SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.'),
@@ -600,9 +622,10 @@ class SuperPSXPage {
     this.web.setAttribute('useragent', navigator.userAgent.replace(/ (?:Electron|ps5[\w-]*)\/\S+/gi, ''));
     this.web.setAttribute('src', 'https://www.superpsx.com/');
     this.webBox.append(this.web);
-    this.el.append(this.note, this.webBox);
+    this.el.append(this.toolbar, this.note, this.webBox);
     this.web.addEventListener('dom-ready', () => {
       this.webBox.classList.remove('loading');
+      this.sourceStatus.textContent = t('Connected');
       // Keep SuperPSX content in the launcher's Steam-like dark visual language.
       const skin = `
         :root { color-scheme: dark !important; }
@@ -618,11 +641,15 @@ class SuperPSXPage {
       this.web.executeJavaScript(`(() => { const style = document.createElement('style'); style.textContent = ${JSON.stringify(skin)}; document.head.append(style); })()`).catch(() => {});
     });
     this.web.addEventListener('did-start-navigation', (e) => {
-      if (e.isMainFrame && !e.isInPlace) this.webBox.classList.add('loading');
+      if (e.isMainFrame && !e.isInPlace) {
+        this.webBox.classList.add('loading');
+        this.sourceStatus.textContent = t('Loading');
+      }
     });
     this.web.addEventListener('did-fail-load', (e) => {
       if (!e.isMainFrame) return;
       this.webBox.classList.remove('loading');
+      this.sourceStatus.textContent = t('Connection problem');
       this.note.textContent = t('SuperPSX could not be loaded. Check your connection and try again.');
     });
   }
