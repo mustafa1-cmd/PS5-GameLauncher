@@ -597,7 +597,7 @@ class SuperPSXPage {
     this.web = document.createElement('webview');
     this.web.className = 'st-source-webview';
     this.web.setAttribute('partition', 'persist:superpsx');
-    this.web.setAttribute('useragent', navigator.userAgent.replace(/ (?:Electron|ps5[\\w-]*)\\/\\S+/gi, ''));
+    this.web.setAttribute('useragent', navigator.userAgent.replace(/ (?:Electron|ps5[\w-]*)\/\S+/gi, ''));
     this.web.setAttribute('src', 'https://www.superpsx.com/');
     this.webBox.append(this.web);
     this.el.append(this.note, this.webBox);
