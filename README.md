@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
 - **In-game overlay**: the same quick menu on top of a running game, with **Close Game**. While it's open, games without anti-cheat are paused.
 - **Continue**: when a game is running, Play becomes Continue and brings it back to the front. Only one game runs at a time.
 - **Settings**: a two-pane page per category, PS5 style, over the animated theme background. It starts with a **User Guide** that walks through connecting Discord, setting up SteamGridDB artwork, and what to do when a monitor doesn't show up in Brightness.
-- **Languages**: English, Deutsch, Español, Português and Français (**Settings › System › Language**). By default it follows the Windows language.
+- **Languages**: English, Deutsch, Español, Português, Français, Русский, Tiếng Việt, 简体中文 and العربية (**Settings › System › Language**). By default it follows the Windows language. Arabic translates the text while keeping the original English left-to-right layout unchanged.
 - **Windows controls**:
   - media playing anywhere on the PC, with cover art;
   - system volume and mute;
@@ -47,6 +47,8 @@ https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
 - **Controller passthrough** (optional): with [HidHide](https://github.com/nefarius/HidHide) and [VIIPER](https://github.com/Alia5/VIIPER) installed, games get a virtual DualSense that the launcher feeds from your real one, and it goes quiet while the quick menu or the launcher is in front, so games stop reacting to menu presses. Rumble, lightbar and player lights pass back. See User Guide › Controller in Games.
 - **Focus effects**: the selected item gets a ring with a light travelling around it, a glint sweeps across it after a moment, and moving through a list sends a soft wave of light across the new row, like on the PS5.
 - Synthesized UI sounds, an optional ambient music track, and an on-screen keyboard.
+- **Experimental PS5 emulator manager**: check, install and update official Windows x64 builds of KytyPS5, SharpEmu and PS5PCEM. Downloads are checked against the official SHA-256 digest, and the extracted archive must contain a Windows executable before it is marked installed. These projects are experimental; game compatibility is not guaranteed. Games, firmware and keys are not included.
+- **SuperPSX shortcut**: open the SuperPSX website from **Settings › System › Game Sources**. It opens in the browser; it is not an integrated game downloader.
 
 ## Download
 
