@@ -228,6 +228,7 @@
     ps5EmulatorsState: 'ps5emu:state',
     ps5EmulatorsInstall: 'ps5emu:install',
     ps5EmulatorsOpenFolder: 'ps5emu:openFolder',
+    ps5EmulatorsLaunch: 'ps5emu:launch',
     emulatorsFind: 'emulators:find',
     emulatorsConfig: 'emulators:config',
     emulatorsOpen: 'emulators:open',
