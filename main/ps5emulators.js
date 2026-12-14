@@ -40,6 +40,21 @@ function safeReleaseTag(tag) {
   return typeof tag === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(tag);
 }
 
+// Do not mark an extracted archive as installed unless it contains a Windows
+// executable. Directory entries and symlinks are never followed as executables.
+async function hasWindowsExecutable(directory) {
+  const pending = [directory];
+  while (pending.length) {
+    const current = pending.pop();
+    const entries = await fs.promises.readdir(current, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isFile() && /\\.exe$/i.test(entry.name)) return true;
+      if (entry.isDirectory()) pending.push(path.join(current, entry.name));
+    }
+  }
+  return false;
+}
+
 function selectWindowsAsset(release, id) {
   const project = projectOf(id);
   if (!project) throw new Error('Unknown PS5 emulator project.');
@@ -242,6 +257,9 @@ class Ps5EmulatorManager {
       await this.extractArchive(archive, stage);
       const entries = await fs.promises.readdir(stage);
       if (!entries.length) throw new Error('The release archive was empty.');
+      if (!(await hasWindowsExecutable(stage))) {
+        throw new Error('The release archive contains no Windows executable. It was not installed.');
+      }
       await fs.promises.rm(destination, { recursive: true, force: true });
       await fs.promises.rename(stage, destination);
       const manifestTmp = path.join(base, 'current.tmp');
@@ -306,4 +324,4 @@ class Ps5EmulatorManager {
   }
 }
 
-module.exports = { PROJECTS, Ps5EmulatorManager, safeReleaseTag, selectWindowsAsset };
+module.exports = { PROJECTS, Ps5EmulatorManager, safeReleaseTag, selectWindowsAsset, hasWindowsExecutable };
