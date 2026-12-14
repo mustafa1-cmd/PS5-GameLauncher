@@ -184,8 +184,8 @@ export default {
   "The selected game was passed to SharpEmu.": "تم تمرير اللعبة المختارة إلى SharpEmu.",
   "The emulator is open. Choose your legally obtained games in its own interface.": "تم فتح المحاكي. اختر ألعابك التي تملكها قانونياً من داخل واجهته.",
   "Couldn’t start {name}": "تعذّر تشغيل {name}",
-  "Check for PS5 Emulator Updates": "التحقق من تحديثات محاكيات PS5"
-  "Already up to date · {v}": "أحدث إصدار مثبت بالفعل · {v}"
+  "Check for PS5 Emulator Updates": "التحقق من تحديثات محاكيات PS5",
+  "Already up to date · {v}": "أحدث إصدار مثبت بالفعل · {v}",
   "Open-source PS5 translation layer. Early-stage compatibility.": "طبقة ترجمة مفتوحة المصدر لـ PS5 وما زالت في مرحلة التوافق المبكرة.",
   "Experimental PS5 emulator for Windows x64; requires Vulkan.": "محاكي PS5 تجريبي لويندوز 64 بت ويتطلب Vulkan.",
   "Early PS5 prototype. Windows 10 2004+, x86-64-v3 CPU (AVX2, BMI2 and FMA), and Vulkan 1.2 are required.": "نموذج أولي لمحاكاة PS5. يتطلب Windows 10 إصدار 2004 أو أحدث، ومعالج x86-64-v3 يدعم AVX2 وBMI2 وFMA، وتعريف Vulkan 1.2.",
