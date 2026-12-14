@@ -74,10 +74,61 @@ export async function loadPs5Emulators() {
   return state.ps5Emulators;
 }
 
+async function launchPs5Project(project, current) {
+  if (!current.installedDir) return;
+  const executable = await browseFiles({
+    title: t('Choose {name} Program', { name: project.name }),
+    mode: 'file',
+    exts: ['exe'],
+    start: current.installedDir,
+    key: 'ps5emu-program-' + project.id,
+  });
+  if (!executable) return;
+
+  let game = null;
+  if (project.id === 'sharpemu') {
+    game = await browseFiles({
+      title: t('Choose a PS5 Game File'),
+      mode: 'file',
+      exts: ['bin', 'pkg', 'exfat', 'zar'],
+      key: 'ps5emu-game-sharpemu',
+    });
+    if (!game) return;
+  }
+
+  try {
+    await api.ps5EmulatorsLaunch(project.id, executable, game || '');
+    pushNotification({
+      title: t('{name} started', { name: project.name }),
+      body: project.id === 'sharpemu'
+        ? t('The selected game was passed to SharpEmu.')
+        : t('The emulator is open. Choose your legally obtained games in its own interface.'),
+      icon: 'gamepad',
+      kind: 'library',
+    });
+  } catch (error) {
+    pushNotification({
+      error: true,
+      title: t('Couldn’t start {name}', { name: project.name }),
+      body: String(error && error.message || error),
+      icon: 'info',
+      kind: 'library',
+    });
+  }
+}
+
 async function openPs5ProjectMenu(project, anchor) {
   const current = ps5ProjectState(project.id) || {};
   const busy = ps5InstallBusy.has(project.id);
   const items = [];
+
+  if (current.installed && !busy) {
+    items.push({
+      label: t('Launch {name}', { name: project.name }),
+      icon: 'play',
+      run: () => launchPs5Project(project, current),
+    });
+  }
 
   if (busy) {
     const progress = ps5Progress[project.id];
