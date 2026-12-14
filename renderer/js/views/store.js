@@ -583,7 +583,40 @@ const TABS = [
   { key: 'collections', label: 'Collections' },
   { key: 'deals', label: 'Deals' },
   { key: 'browse', label: 'Browse' },
+  { key: 'superpsx', label: 'SuperPSX' },
 ];
+
+class SuperPSXPage {
+  constructor() {
+    this.el = h('section', { class: 'st-page st-source-page' });
+    this.note = h('div', {
+      class: 'st-source-note',
+      text: t('SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.'),
+    });
+    this.webBox = h('div', { class: 'st-source-webbox loading' });
+    this.web = document.createElement('webview');
+    this.web.className = 'st-source-webview';
+    this.web.setAttribute('partition', 'persist:superpsx');
+    this.web.setAttribute('useragent', navigator.userAgent.replace(/ (?:Electron|ps5[\\w-]*)\\/\\S+/gi, ''));
+    this.web.setAttribute('src', 'https://www.superpsx.com/');
+    this.webBox.append(this.web);
+    this.el.append(this.note, this.webBox);
+    this.web.addEventListener('dom-ready', () => this.webBox.classList.remove('loading'));
+    this.web.addEventListener('did-start-navigation', (e) => {
+      if (e.isMainFrame && !e.isInPlace) this.webBox.classList.add('loading');
+    });
+    this.web.addEventListener('did-fail-load', (e) => {
+      if (!e.isMainFrame) return;
+      this.webBox.classList.remove('loading');
+      this.note.textContent = t('SuperPSX could not be loaded. Check your connection and try again.');
+    });
+  }
+
+  get ready() { return true; }
+  focus() {}
+  blur() {}
+  handle(action) { return action === 'up' ? 'up' : false; }
+}
 
 const BROWSE_SORTS = [
   { value: 'topSellers', label: 'Top Sellers' },
@@ -673,7 +706,9 @@ export class StoreView {
   makePage(key) {
     if (this.pages[key]) return this.pages[key];
     let page;
-    if (key === 'latest') {
+    if (key === 'superpsx') {
+      page = new SuperPSXPage();
+    } else if (key === 'latest') {
       page = new StrandsPage(this, { featured: true });
       const feat = page.add(new Strand({ title: t('Featured'), kind: 'wide', cls: 'featured' }));
       page.fill(feat, storeFeatured().then((items) => ({ items })));
