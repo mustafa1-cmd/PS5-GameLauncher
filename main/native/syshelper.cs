@@ -1975,7 +1975,7 @@ namespace PS5GameLauncher
         static readonly object Change = new object();
         static volatile bool shuttingDown;
         static readonly Dictionary<string, Virtual> Pads = new Dictionary<string, Virtual>();
-        static readonly HashSet<string> Hidden = new HashSet<string>();
+        static readonly HashSet<string> Hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Vibration Intensity (Settings): games' haptics and rumble on the real pad are scaled by it (0-1).</summary>
         public static double Gain = 1;
 
@@ -2123,7 +2123,20 @@ namespace PS5GameLauncher
             }
             if (sessionUnsupported)
             {
-                try { AddToBlacklist(inst); } catch (Exception e) { lastError = e.Message; return; }
+                try
+                {
+                    AddToBlacklist(inst);
+                }
+                catch (Exception e)
+                {
+                    // Do not leave a failed hide marked as complete. Otherwise a
+                    // reconnect/retry sees it in Hidden and skips HidHide forever,
+                    // letting the game read both the physical and virtual pads.
+                    lock (Gate) Hidden.Remove(inst);
+                    lastError = e.Message;
+                    Notify();
+                    return;
+                }
             }
             // Hiding only stops new opens: games (and Steam) that already have the
             // controller keep reading it. Restarting the device closes those handles,
@@ -2860,10 +2873,14 @@ namespace PS5GameLauncher
         {
             var r = new byte[64];
             if (!bluetooth && b[0] == 0x01 && n >= 64) Array.Copy(b, r, 64);
-            else if (bluetooth && b[0] == 0x31 && n >= 65)
+            else if (bluetooth && b[0] == 0x31 && n >= 64)
             {
+                // A Bluetooth report can be shorter than the HID descriptor's
+                // maximum length. Copy only bytes actually returned by ReadFile;
+                // the old fixed 63-byte copy could reuse stale bytes from the
+                // previous report when Windows returned exactly 64 bytes.
                 r[0] = 0x01;
-                Array.Copy(b, 2, r, 1, 63);
+                Array.Copy(b, 2, r, 1, Math.Min(63, n - 2));
             }
             else
             {
