@@ -14,6 +14,8 @@ export const state = {
   notifications: [],
   scan: { active: false },
   downloads: { items: [] }, // Steam updates (main/steamdownloads.js)
+  ps5Emulators: [], // official Windows PS5 emulator projects and their installed releases
+  ps5EmulatorsChecking: false,
   window: { fullscreen: true, focused: true },
 };
 
