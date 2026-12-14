@@ -6,11 +6,11 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     fs,
-    io::Read,
     path::{Path, PathBuf},
     process::Command,
 };
 use tauri::{AppHandle, Manager};
+use tokio::io::AsyncWriteExt;
 use std::os::windows::process::CommandExt;
 
 struct Project {
@@ -208,49 +208,53 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
     fs::create_dir_all(&temp_root).map_err(|e| e.to_string())?;
     let archive = temp_root.join(format!("{}-{}.zip", p.id, tag));
     let stage = temp_root.join(format!("extract-{}-{}", p.id, tag));
-    let app_for_download = app.clone();
-    let id_for_download = p.id.to_string();
-    let archive_for_download = archive.clone();
-
     progress(app, p.id, "downloading", Some(0.0), "Downloading official release…");
-    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
-        let url = download_url;
-        let out = archive_for_download.clone();
-        let script = format!(
-            "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri {} -OutFile {} -UseBasicParsing",
-            ps_quote(&url), ps_quote(&out.to_string_lossy())
-        );
-        let status = Command::new(powershell())
-            .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script])
-            .creation_flags(0x08000000)
-            .status()
-            .map_err(|e| format!("Could not start the Windows downloader: {e}"))?;
-        if !status.success() {
-            return Err(format!("The download process failed with {status}."));
+    let download_result = async {
+        let mut response = reqwest::Client::new()
+            .get(&download_url)
+            .header("User-Agent", "PS5-Game-Launcher")
+            .timeout(std::time::Duration::from_secs(30 * 60))
+            .send()
+            .await
+            .map_err(|e| format!("Could not download the release: {e}"))?;
+        if !response.status().is_success() {
+            return Err(format!("Download failed (HTTP {}).", response.status().as_u16()));
         }
-        let mut file = fs::File::open(&out).map_err(|e| e.to_string())?;
+        let total_size = response.content_length().unwrap_or(size);
+        let mut file = tokio::fs::File::create(&archive).await.map_err(|e| e.to_string())?;
         let mut digest = Sha256::new();
-        let mut buffer = [0u8; 1024 * 1024];
-        let mut total = 0u64;
-        loop {
-            let n = file.read(&mut buffer).map_err(|e| e.to_string())?;
-            if n == 0 { break; }
-            digest.update(&buffer[..n]);
-            total += n as u64;
+        let mut downloaded = 0u64;
+        let mut last_progress = 0u8;
+        while let Some(chunk) = response.chunk().await.map_err(|e| format!("Download interrupted: {e}"))? {
+            file.write_all(&chunk).await.map_err(|e| e.to_string())?;
+            digest.update(&chunk);
+            downloaded = downloaded.saturating_add(chunk.len() as u64);
+            if total_size > 0 {
+                let percent = ((downloaded.saturating_mul(100) / total_size).min(100)) as u8;
+                if percent > last_progress {
+                    last_progress = percent;
+                    progress(app, p.id, "downloading", Some(percent as f64 / 100.0), &format!("{percent}%"));
+                }
+            }
         }
-        if size > 0 && total != size {
-            let _ = fs::remove_file(&out);
+        file.flush().await.map_err(|e| e.to_string())?;
+        file.sync_all().await.map_err(|e| e.to_string())?;
+        drop(file);
+
+        if size > 0 && downloaded != size {
             return Err("The downloaded file size does not match the GitHub release metadata.".into());
         }
         let actual = format!("{:x}", digest.finalize());
         if actual != expected {
-            let _ = fs::remove_file(&out);
             return Err("SHA-256 verification failed. The archive was deleted and was not installed.".into());
         }
-        let _ = app_for_download;
-        let _ = id_for_download;
-        Ok(())
-    }).await.map_err(|e| e.to_string())??;
+        Ok::<(), String>(())
+    }.await;
+    if let Err(error) = download_result {
+        let _ = fs::remove_file(&archive);
+        progress(app, p.id, "error", None, &error);
+        return Err(error);
+    }
 
     progress(app, p.id, "verifying", Some(1.0), "SHA-256 verified");
     let _ = fs::remove_dir_all(&stage);
