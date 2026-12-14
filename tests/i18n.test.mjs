@@ -14,6 +14,7 @@ test('Arabic locale translates text while preserving the English LTR interface l
   assert.equal(i18n.t('Game Store'), 'متجر الألعاب');
   assert.equal(i18n.t('Read-only source'), 'مصدر للعرض فقط');
   assert.equal(i18n.t('Reload'), 'إعادة التحميل');
+  assert.equal(i18n.t('SuperPSX is now inside Store. Open Store and choose the SuperPSX tab. The embedded source is read-only; downloads and external redirects are blocked.'), 'أصبح SuperPSX داخل المتجر. افتح المتجر واختر تبويب SuperPSX. المصدر مخصص للتصفح فقط؛ التنزيلات والانتقال إلى نطاقات خارجية محظوران.');
   assert.equal(i18n.t('System Software'), 'برنامج النظام');
   assert.equal(i18n.t('Launch {name}', { name: 'KytyPS5' }), 'تشغيل KytyPS5');
   assert.equal(i18n.t('price|Free'), 'مجاني');
