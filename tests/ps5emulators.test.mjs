@@ -20,6 +20,25 @@ test('selects only the allow-listed official Windows release asset', () => {
   assert.equal(selected.digest, 'a'.repeat(64));
 });
 
+test('matches the official Windows asset patterns for all supported projects', () => {
+  const cases = [
+    ['kytyps5', 'KytyPS5-2026-12-04-Windows-x64.zip'],
+    ['sharpemu', 'sharpemu-0.0.9-win-x64.zip'],
+    ['ps5pcem', 'PS5PCEM-0.3.7-windows-x64-portable.zip'],
+  ];
+  for (const [id, name] of cases) {
+    const selected = selectWindowsAsset({
+      assets: [{
+        name,
+        browser_download_url: 'https://github.com/example/project/releases/download/v1/' + name,
+        digest,
+        size: 1024,
+      }],
+    }, id);
+    assert.equal(selected.name, name);
+  }
+});
+
 test('rejects a missing SHA-256 digest and non-GitHub download URLs', () => {
   assert.throws(() => selectWindowsAsset({
     assets: [{ name: 'sharpemu-win-x64.zip', browser_download_url: 'https://github.com/sharpemu/sharpemu/releases/download/v1/a.zip' }],
