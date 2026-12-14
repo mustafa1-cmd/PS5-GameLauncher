@@ -12,6 +12,16 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/windows-package.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "main/**"
+      - "renderer/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-package.yml"
 
 permissions:
   contents: read
