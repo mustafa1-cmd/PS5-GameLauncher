@@ -22,15 +22,15 @@ test('selects only the allow-listed official Windows release asset', () => {
 
 test('matches the official Windows asset patterns for all supported projects', () => {
   const cases = [
-    ['kytyps5', 'KytyPS5-2026-12-04-Windows-x64.zip'],
-    ['sharpemu', 'sharpemu-0.0.9-win-x64.zip'],
-    ['ps5pcem', 'PS5PCEM-0.3.7-windows-x64-portable.zip'],
+    ['kytyps5', 'KytyPS5/KytyPS5', 'KytyPS5-2026-12-04-Windows-x64.zip'],
+    ['sharpemu', 'sharpemu/sharpemu', 'sharpemu-0.0.9-win-x64.zip'],
+    ['ps5pcem', 'iStark/PS5PCEM', 'PS5PCEM-0.3.7-windows-x64-portable.zip'],
   ];
-  for (const [id, name] of cases) {
+  for (const [id, repo, name] of cases) {
     const selected = selectWindowsAsset({
       assets: [{
         name,
-        browser_download_url: 'https://github.com/example/project/releases/download/v1/' + name,
+        browser_download_url: 'https://github.com/' + repo + '/releases/download/v1/' + name,
         digest,
         size: 1024,
       }],
@@ -46,7 +46,11 @@ test('rejects a missing SHA-256 digest and non-GitHub download URLs', () => {
 
   assert.throws(() => selectWindowsAsset({
     assets: [{ name: 'sharpemu-win-x64.zip', browser_download_url: 'https://example.com/a.zip', digest }],
-  }, 'sharpemu'), /official GitHub/);
+  }, 'sharpemu'), /official project.*GitHub Releases/i);
+
+  assert.throws(() => selectWindowsAsset({
+    assets: [{ name: 'sharpemu-win-x64.zip', browser_download_url: 'https://github.com/other/repo/releases/download/v1/a.zip', digest }],
+  }, 'sharpemu'), /official project.*GitHub Releases/i);
 });
 
 test('rejects unknown projects and unsafe release tags', () => {
