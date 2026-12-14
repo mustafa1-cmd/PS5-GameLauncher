@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feat/arabic-rtl-emulator-hub
+      - main
     paths:
       - "main/**"
       - "renderer/**"
@@ -26,6 +26,10 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/windows-package.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
