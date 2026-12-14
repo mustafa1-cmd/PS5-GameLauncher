@@ -1134,6 +1134,7 @@ function start() {
   ipcMain.handle('ps5emu:state', () => ps5Emulators.state());
   ipcMain.handle('ps5emu:install', (_e, id) => ps5Emulators.install(id));
   ipcMain.handle('ps5emu:openFolder', (_e, id) => ps5Emulators.openFolder(id));
+  ipcMain.handle('ps5emu:launch', (_e, id, exe, game) => ps5Emulators.launch(id, exe, game));
   ipcMain.handle('emulators:info', () => emulatorInfo());
   // The controllers connected now, for the players' choices.
   ipcMain.handle('emulators:pads', async () => emulators.describePads(await system.request('gamepads', {}, 4000).catch(() => [])));
