@@ -727,4 +727,6 @@ export default {
   "Never": "أبداً",
   "Just now": "الآن",
   "Text": "نص",
+  "SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.": "يُعرض SuperPSX هنا كمصدر للتصفح فقط. التنزيلات والروابط إلى النطاقات الأخرى محظورة داخل المشغّل.",
+  "SuperPSX could not be loaded. Check your connection and try again.": "تعذّر تحميل SuperPSX. تحقق من اتصالك وحاول مرة أخرى.",
 };
