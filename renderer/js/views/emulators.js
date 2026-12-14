@@ -22,6 +22,143 @@ const baseName = (p) => String(p || '').replace(/[\\/]+$/, '').split(/[\\/]/).po
 const dirOf = (p) => String(p || '').replace(/[\\/][^\\/]*$/, '');
 const errText = (err) => String((err && err.message) || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
+const PS5_PROJECTS = [
+  { id: 'kytyps5', name: 'KytyPS5', repo: 'KytyPS5/KytyPS5', summary: 'Open-source PS5 translation layer. Early-stage compatibility.' },
+  { id: 'sharpemu', name: 'SharpEmu', repo: 'sharpemu/sharpemu', summary: 'Experimental PS5 emulator for Windows x64; requires Vulkan.' },
+  { id: 'ps5pcem', name: 'PS5PCEM', repo: 'iStark/PS5PCEM', summary: 'Experimental PS5 emulator with a Windows x64 portable build.' },
+];
+
+const ps5InstallBusy = new Set();
+const ps5Progress = Object.create(null);
+
+on('ps5emu:progress', (p) => {
+  if (!p || !p.id) return;
+  ps5Progress[p.id] = p;
+  emit('emulators');
+});
+
+function ps5ProjectState(id) {
+  return (state.ps5Emulators || []).find((p) => p.id === id) || null;
+}
+
+function ps5ProjectValue(project) {
+  if (ps5InstallBusy.has(project.id)) {
+    const p = ps5Progress[project.id];
+    if (p && p.phase === 'downloading' && typeof p.progress === 'number') {
+      return t('Downloading… {p}%', { p: Math.round(p.progress * 100) });
+    }
+    if (p && p.phase === 'verifying') return t('Verifying download…');
+    if (p && p.phase === 'extracting') return t('Extracting…');
+    return t('Installing…');
+  }
+  const current = ps5ProjectState(project.id);
+  if (!current) return t('Check latest release');
+  if (current.error && !current.latestVersion) return t('Release check failed');
+  if (current.installed && current.updateAvailable) {
+    return t('Update available · {v}', { v: current.latestVersion });
+  }
+  if (current.installed) return t('Installed · {v}', { v: current.installedVersion });
+  return current.latestVersion
+    ? t('Latest · {v}', { v: current.latestVersion })
+    : t('Open official releases');
+}
+
+export async function loadPs5Emulators() {
+  try {
+    const result = await api.ps5EmulatorsState();
+    state.ps5Emulators = Array.isArray(result && result.projects) ? result.projects : [];
+  } catch (error) {
+    state.ps5Emulators = [];
+  }
+  emit('emulators');
+  return state.ps5Emulators;
+}
+
+async function openPs5ProjectMenu(project, anchor) {
+  const current = ps5ProjectState(project.id) || {};
+  const busy = ps5InstallBusy.has(project.id);
+  const items = [];
+
+  if (busy) {
+    const progress = ps5Progress[project.id];
+    items.push({
+      label: progress && progress.message ? progress.message : 'Installing…',
+      icon: 'download',
+      disabled: true,
+    });
+  } else if (!current.error && current.latestVersion) {
+    const size = current.size ? ' · ' + Math.ceil(current.size / 1048576) + ' MB' : '';
+    items.push({
+      label: current.installed
+        ? t('Download and Install Update {v}', { v: current.latestVersion })
+        : t('Download and Install {v}', { v: current.latestVersion }),
+      icon: 'download',
+      value: size,
+      run: async () => {
+        const confirmed = await confirmDialog({
+          title: t('Install {name} {version}?', { name: project.name, version: current.latestVersion }),
+          message: t('The official Windows x64 archive will be downloaded from GitHub, checked against its SHA-256 digest, and extracted into the launcher’s PS5Emulators folder. It will not download games, firmware or keys.'),
+          confirmLabel: 'Download and Install',
+        });
+        if (!confirmed) return;
+        ps5InstallBusy.add(project.id);
+        delete ps5Progress[project.id];
+        emit('emulators');
+        try {
+          const result = await api.ps5EmulatorsInstall(project.id);
+          await loadPs5Emulators();
+          pushNotification({
+            title: t('{name} installed', { name: project.name }),
+            body: t('Version {version} was verified and installed.', { version: result.version }),
+            icon: 'gamepad',
+            kind: 'library',
+          });
+        } catch (error) {
+          pushNotification({
+            error: true,
+            title: t('Couldn’t install {name}', { name: project.name }),
+            body: String(error && error.message || error),
+            icon: 'info',
+            kind: 'library',
+          });
+        } finally {
+          ps5InstallBusy.delete(project.id);
+          emit('emulators');
+        }
+      },
+    });
+  } else {
+    items.push({
+      label: current.error || 'Could not read the latest Windows release.',
+      icon: 'info',
+      disabled: true,
+    });
+  }
+
+  if (current.installed) {
+    items.push({
+      label: 'Open Installation Folder',
+      icon: 'folder',
+      run: () => api.ps5EmulatorsOpenFolder(project.id),
+    });
+  }
+  items.push({
+    label: 'View Official Releases',
+    icon: 'external',
+    run: () => api.openExternal(current.releaseUrl || 'https://github.com/' + project.repo + '/releases'),
+  });
+  items.push({
+    label: 'Project Information',
+    icon: 'info',
+    run: () => infoDialog({
+      title: project.name,
+      html: escapeHtml(project.summary + ' ' + (current.publishedAt ? 'Latest release: ' + current.latestVersion + ' (' + new Date(current.publishedAt).toLocaleDateString() + ').' : 'Release information is currently unavailable.')),
+    }),
+  });
+  return optionsMenu({ title: project.name, anchor, items });
+}
+
+
 /**
  * The emulators. yuzu: a Switch console slot (any yuzu-based emulator, its
  * settings in qt-config.ini). players: how many the launcher sets up.
@@ -478,6 +615,7 @@ export async function loadEmulators() {
   } catch {
     state.emulators = state.emulators || {};
   }
+  await loadPs5Emulators();
   emit('emulators');
   return state.emulators;
 }
@@ -626,9 +764,19 @@ export function emulatorItems() {
     },
     { type: 'header', label: 'PlayStation', busy: finding || !!state.emulatorsBusy },
     ...ps.map(cardRow),
+    { type: 'header', label: 'Experimental PS5 Projects' },
+    ...PS5_PROJECTS.map((project) => ({
+      type: 'action',
+      icon: 'download',
+      label: project.name,
+      value: ps5ProjectValue(project),
+      desc: project.summary,
+      disabled: ps5InstallBusy.has(project.id),
+      run: (el) => openPs5ProjectMenu(project, el),
+    })),
     { type: 'header', label: 'Nintendo' },
     ...nin.map(cardRow),
-    { type: 'note', label: 'Emulators run games you own: dump your own discs and your console’s system files (BIOS, firmware). The launcher doesn’t download games or system files.' },
+    { type: 'note', label: 'These PS5 projects are experimental and may only boot some games. Installations come from official GitHub releases and are SHA-256 checked. Games, system software and keys are not included. Use only files you are legally entitled to use.' },
   ];
 }
 
