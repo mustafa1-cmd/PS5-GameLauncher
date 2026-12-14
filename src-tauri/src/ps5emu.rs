@@ -306,7 +306,7 @@ pub fn launch(app: &AppHandle, id: &str, executable: &str, game_path: &str) -> R
     let (_, root) = installed(p, &base).ok_or_else(|| format!("{} is not installed.", p.name))?;
     let root = root.canonicalize().map_err(|e| e.to_string())?;
     let exe = PathBuf::from(executable).canonicalize().map_err(|_| "Choose a valid Windows executable.".to_string())?;
-    if !exe.is_file() || !exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
+    if !exe.is_file() || !exe.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
         return Err("Choose a valid Windows executable.".into());
     }
     if !exe.starts_with(&root) {
