@@ -30,8 +30,8 @@ test('switching languages keeps the layout LTR', async () => {
 
 test('Arabic translations preserve every interpolation placeholder', () => {
   for (const [source, translated] of Object.entries(ar)) {
-    const sourceVars = (source.match(/\\{\\w+\\}/g) || []).sort();
-    const translatedVars = (translated.match(/\\{\\w+\\}/g) || []).sort();
+    const sourceVars = (source.match(/\{\w+\}/g) || []).sort();
+    const translatedVars = (translated.match(/\{\w+\}/g) || []).sort();
     assert.deepEqual(translatedVars, sourceVars, 'placeholder mismatch for: ' + source);
   }
 });
