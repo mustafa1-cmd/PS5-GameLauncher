@@ -1307,6 +1307,23 @@ export function buildSchema(router) {
       sections: [
         { label: 'System Software', items: updateItems, onEnter: () => loadUpdate() },
         {
+          label: 'Game Sources',
+          items: () => [
+            {
+              type: 'action',
+              icon: 'external',
+              label: 'Open SuperPSX Website',
+              value: 'superpsx.com',
+              desc: 'Opens the external catalog in your browser. Use sources only for homebrew, public-domain content, and files you are authorized to download.',
+              run: () => api.openExternal('https://www.superpsx.com/'),
+            },
+            {
+              type: 'note',
+              label: 'External sources are opened in your browser. The launcher does not scrape the site, download commercial game copies, or install files from an unverified source.',
+            },
+          ],
+        },
+        {
           label: 'Language and Font',
           items: () => [
             {
