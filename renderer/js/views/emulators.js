@@ -205,7 +205,7 @@ async function openPs5ProjectMenu(project, anchor) {
     icon: 'info',
     run: () => infoDialog({
       title: project.name,
-      html: escapeHtml(project.summary + ' ' + (current.publishedAt ? 'Latest release: ' + current.latestVersion + ' (' + new Date(current.publishedAt).toLocaleDateString() + ').' : 'Release information is currently unavailable.')),
+      html: escapeHtml(t(project.summary) + ' ' + (current.publishedAt ? 'Latest release: ' + current.latestVersion + ' (' + new Date(current.publishedAt).toLocaleDateString() + ').' : 'Release information is currently unavailable.')),
     }),
   });
   return optionsMenu({ title: project.name, anchor, items });
@@ -824,7 +824,7 @@ export function emulatorItems() {
       icon: 'download',
       label: project.name,
       value: ps5ProjectValue(project),
-      desc: project.summary,
+      desc: t(project.summary),
       disabled: ps5InstallBusy.has(project.id),
       run: (el) => openPs5ProjectMenu(project, el),
     })),
