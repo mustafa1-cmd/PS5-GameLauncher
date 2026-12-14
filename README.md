@@ -48,7 +48,7 @@ https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
 - **Focus effects**: the selected item gets a ring with a light travelling around it, a glint sweeps across it after a moment, and moving through a list sends a soft wave of light across the new row, like on the PS5.
 - Synthesized UI sounds, an optional ambient music track, and an on-screen keyboard.
 - **Experimental PS5 emulator manager**: check, install and update official Windows x64 builds of KytyPS5, SharpEmu and PS5PCEM. Downloads are checked against the official SHA-256 digest, and the extracted archive must contain a Windows executable before it is marked installed. These projects are experimental; game compatibility is not guaranteed. Games, firmware and keys are not included.
-- **SuperPSX shortcut**: open the SuperPSX website from **Settings › System › Game Sources**. It opens in the browser; it is not an integrated game downloader.
+- **SuperPSX source tab**: browse the SuperPSX website inside the launcher's Steam-style Store view. The embedded page is sandboxed and read-only: external navigation and file downloads are blocked. Its listings are not license-verified, so the launcher does not scrape its catalog or install files from it.
 
 ## Download
 
