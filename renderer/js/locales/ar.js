@@ -729,4 +729,11 @@ export default {
   "Text": "نص",
   "SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.": "يُعرض SuperPSX هنا كمصدر للتصفح فقط. التنزيلات والروابط إلى النطاقات الأخرى محظورة داخل المشغّل.",
   "SuperPSX could not be loaded. Check your connection and try again.": "تعذّر تحميل SuperPSX. تحقق من اتصالك وحاول مرة أخرى.",
+  "Game Store": "متجر الألعاب",
+  "Read-only source": "مصدر للعرض فقط",
+  "Forward": "للأمام",
+  "Reload": "إعادة التحميل",
+  "Connection problem": "مشكلة في الاتصال",
+  "Connected": "متصل",
+  "Loading": "جارٍ التحميل",
 };
