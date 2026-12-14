@@ -6,7 +6,12 @@ const helper = await fs.readFile(new URL('../main/native/syshelper.cs', import.m
 
 test('DualSense Bluetooth full reports use the same minimum length across state and raw forwarding', () => {
   assert.match(helper, /bluetooth\s*&&\s*b\[0\]\s*==\s*0x31\s*&&\s*n\s*>=\s*64\)\s*\{\s*o\s*=\s*2;\s*full\s*=\s*true;/);
-  assert.match(helper, /bluetooth\s*&&\s*b\[0\]\s*==\s*0x31\s*&&\s*n\s*>=\s*64\)[\s\S]{0,320}?Array\.Copy\(b,\s*2,\s*r,\s*1,\s*Math\.Min\(63,\s*n\s*-\s*2\)\)/);
+  const rawStart = helper.indexOf('static byte[] RawReport');
+  const rawEnd = helper.indexOf('static short I16At', rawStart);
+  assert.ok(rawStart >= 0 && rawEnd > rawStart, 'RawReport method should be present');
+  const raw = helper.slice(rawStart, rawEnd);
+  assert.match(raw, /bluetooth\\s*&&\\s*b\\[0\\]\\s*==\\s*0x31\\s*&&\\s*n\\s*>=\\s*64/);
+  assert.match(raw, /Array\\.Copy\\(b,\\s*2,\\s*r,\\s*1,\\s*Math\\.Min\\(63,\\s*n\\s*-\\s*2\\)\\)/);
 });
 
 test('DualSense Bluetooth status reads only the bytes that contain battery and status', () => {
