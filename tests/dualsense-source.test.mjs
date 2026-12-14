@@ -10,8 +10,8 @@ test('DualSense Bluetooth full reports use the same minimum length across state 
   const rawEnd = helper.indexOf('static short I16At', rawStart);
   assert.ok(rawStart >= 0 && rawEnd > rawStart, 'RawReport method should be present');
   const raw = helper.slice(rawStart, rawEnd);
-  assert.match(raw, /bluetooth\\s*&&\\s*b\\[0\\]\\s*==\\s*0x31\\s*&&\\s*n\\s*>=\\s*64/);
-  assert.match(raw, /Array\\.Copy\\(b,\\s*2,\\s*r,\\s*1,\\s*Math\\.Min\\(63,\\s*n\\s*-\\s*2\\)\\)/);
+  assert.match(raw, /bluetooth\s*&&\s*b\[0\]\s*==\s*0x31\s*&&\s*n\s*>=\s*64/);
+  assert.match(raw, /Array\.Copy\(b,\s*2,\s*r,\s*1,\s*Math\.Min\(63,\s*n\s*-\s*2\)\)/);
 });
 
 test('DualSense Bluetooth status reads only the bytes that contain battery and status', () => {
