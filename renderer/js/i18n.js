@@ -1,6 +1,6 @@
 // Interface language. Strings are written in English in the code and looked
 // up here by their English text; anything without a translation stays in
-// English. {name}-style placeholders are filled from `vars`.
+// English. Arabic changes text only: the application layout always remains LTR.
 
 import de from './locales/de.js';
 import es from './locales/es.js';
@@ -36,7 +36,8 @@ export function setLanguage(value) {
   lang = code;
   table = TABLES[code] || null;
   document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  // Keep the original English layout direction for every language.
+  document.documentElement.dir = 'ltr';
 }
 
 export function language() {
@@ -52,7 +53,7 @@ export function t(text, vars) {
   }
   // "context|Text": the same English in another sense, translated apart
   // ("price|Free" is a price, "Free" is free space); English shows just the text.
-  if (out === text && /^[a-z]+\|./.test(out)) out = out.slice(out.indexOf('|') + 1);
-  if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
+  if (out === text && /^[a-z]+\\|./.test(out)) out = out.slice(out.indexOf('|') + 1);
+  if (vars) out = out.replace(/\\{(\\w+)\\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
   return out;
 }
