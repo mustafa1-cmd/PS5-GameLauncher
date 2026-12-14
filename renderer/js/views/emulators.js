@@ -12,7 +12,7 @@ import { api, state, emit, on, pushNotification } from '../state.js';
 import { sfx } from '../sound.js';
 import { mouseActive } from '../input.js';
 import { mountOverlay, FocusList } from '../ui/overlay.js';
-import { optionsMenu, confirmDialog } from '../ui/dialogs.js';
+import { optionsMenu, confirmDialog, infoDialog } from '../ui/dialogs.js';
 import { browseFiles, showFolder } from '../ui/filebrowser.js';
 import { renderHints } from '../ui/glyphs.js';
 import { rowHtml, activateRow } from '../ui/rows.js';
