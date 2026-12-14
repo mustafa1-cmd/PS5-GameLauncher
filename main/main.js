@@ -199,7 +199,7 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 const WEBVIEWS = {
   'persist:sgdb': { start: /^https:\/\/(www\.)?steamgriddb\.com\//i, hosts: /^(?:www\.)?steamgriddb\.com$|^steamcommunity\.com$|^(?:[a-z0-9-]+\.)*steampowered\.com$/i },
   'persist:discord': { start: /^https:\/\/discord\.com\/developers\//i, hosts: /^(?:www\.)?discord\.com$/i },
-  'persist:superpsx': { start: /^https:\/\/(www\\.)?superpsx\\.com\//i, hosts: /^(?:www\\.)?superpsx\\.com$/i },
+  'persist:superpsx': { start: /^https:\/\/(www\.)?superpsx\.com\//i, hosts: /^(?:www\.)?superpsx\.com$/i },
 };
 function webviewAllowed(kind, url) {
   try {
@@ -209,6 +209,8 @@ function webviewAllowed(kind, url) {
     return false;
   }
 }
+const blockedDownloadSessions = new WeakSet();
+
 function guardWebviews(contents) {
   contents.on('will-attach-webview', (e, prefs, params) => {
     delete prefs.preload;
@@ -223,14 +225,14 @@ function guardWebviews(contents) {
   contents.on('did-attach-webview', (_e, guest) => {
     const part = Object.keys(WEBVIEWS).find((p) => session.fromPartition(p) === guest.session);
     const kind = part ? WEBVIEWS[part] : { hosts: /^$/ };
-    if (part === 'persist:superpsx' && !guest.session.__superpsxDownloadsBlocked) {
-      guest.session.__superpsxDownloadsBlocked = true;
+    if (part === 'persist:superpsx' && !blockedDownloadSessions.has(guest.session)) {
+      blockedDownloadSessions.add(guest.session);
       guest.session.on('will-download', (_event, item) => item.cancel());
     }
     guest.on('will-navigate', (e, url) => {
       if (webviewAllowed(kind, url)) return;
       e.preventDefault();
-      if (part !== 'persist:superpsx' && /^https?:\\/\\//i.test(url)) shell.openExternal(url).catch(() => {});
+      if (part !== 'persist:superpsx' && /^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
     });
     // (The page itself; what its frames load, Discord's captcha say, is theirs.)
     guest.on('will-redirect', (e, url, _inPlace, isMainFrame) => {
@@ -239,9 +241,9 @@ function guardWebviews(contents) {
     // A page asking for a new window (Steam's sign-in, say): in this same view when allowed.
     guest.setWindowOpenHandler(({ url }) => {
       if (webviewAllowed(kind, url)) guest.loadURL(url).catch(() => {});
-      else if (part !== 'persist:superpsx' && /^https?:\\/\\//i.test(url)) shell.openExternal(url).catch(() => {});
+      else if (part !== 'persist:superpsx' && /^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
       return { action: 'deny' };
-    });;
+    });;;
     guest.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     // Passkeys: a page can still ask for one without PublicKeyCredential (the
     // switch above). DevTools' virtual authenticators take those requests in
