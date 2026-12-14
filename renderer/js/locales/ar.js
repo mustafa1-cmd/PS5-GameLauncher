@@ -724,4 +724,7 @@ export default {
   "Your Xbox games are coming to the Game Library.": "ستظهر ألعاب Xbox الخاصة بك في مكتبة الألعاب.",
   "Signed in, the Xbox PC games you’ve played show in the Game Library, and those that aren’t installed download in the background through the Microsoft Store. It needs an app ID of your own (free): on portal.azure.com, App registrations › New registration, for Personal Microsoft accounts only, with the redirect URI {uri} as Public client/native. Enter its Application (client) ID here.": "بعد تسجيل الدخول، ستظهر ألعاب Xbox للكمبيوتر التي لعبتها في مكتبة الألعاب، ويمكن تنزيل الألعاب غير المثبّتة في الخلفية عبر Microsoft Store. يتطلب ذلك معرّف تطبيق خاصاً بك (مجانياً): افتح portal.azure.com، ثم App registrations ← New registration، واختر حسابات Microsoft الشخصية فقط، وحدد عنوان إعادة التوجيه {uri} كـ Public client/native. أدخل معرّف التطبيق (Application/Client ID) هنا.",
   "{console} ({emulator})": "{console} ({emulator})",
+  "Never": "أبداً",
+  "Just now": "الآن",
+  "Text": "نص",
 };
