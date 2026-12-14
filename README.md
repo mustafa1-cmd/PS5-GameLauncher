@@ -57,7 +57,7 @@ Get the latest build from the **Releases** page:
 - `PS5-Game-Launcher-Setup-x.y.z.exe`: an installer with Start menu and desktop shortcuts. Recommended.
 - `PS5-Game-Launcher-x.y.z-win-x64.zip`: no installation. Unzip it anywhere and run `PS5 Game Launcher.exe`.
 
-It runs on Windows 10 and 11 (64-bit) and uses the Microsoft Edge WebView2 Runtime, which Windows 11 already has (the installer adds it when it's missing). Both the installed and the zip copy update themselves from **Settings › System › Software Update**. The builds aren't code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Choose **More info › Run anyway**.
+It runs on Windows 10 and 11 (64-bit) and uses the Microsoft Edge WebView2 Runtime, which Windows 11 already has (the installer adds it when it's missing). Automated CI packages include the core launcher, setup, portable ZIP and updater metadata; optional personal PS5 assets generated from files on a developer's own PC are not stored in Git and are therefore not included in the standard CI artifact. Both the installed and the zip copy update themselves from **Settings › System › Software Update**. The builds aren't code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Choose **More info › Run anyway**.
 
 ## Support the project
 
