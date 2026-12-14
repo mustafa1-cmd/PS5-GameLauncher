@@ -22,6 +22,7 @@ mod library;
 mod metadata;
 mod monitor;
 mod obs;
+mod ps5emu;
 mod overlay;
 mod protocol;
 mod scanner;

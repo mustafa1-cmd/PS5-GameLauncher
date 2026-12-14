@@ -583,7 +583,113 @@ const TABS = [
   { key: 'collections', label: 'Collections' },
   { key: 'deals', label: 'Deals' },
   { key: 'browse', label: 'Browse' },
+  { key: 'superpsx', label: 'SuperPSX' },
 ];
+
+class SuperPSXPage {
+  constructor() {
+    this.el = h('section', { class: 'st-page st-source-page' });
+    this.toolbar = h('div', { class: 'st-source-toolbar' });
+    this.sourceTitle = h('div', { class: 'st-source-title', text: 'SUPERPSX' });
+    this.sourceStatus = h('div', { class: 'st-source-status', text: t('Read-only source') });
+    this.backBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Back'),
+      html: icon('arrow-left'),
+      onclick: () => this.web && this.web.canGoBack() && this.web.goBack(),
+    });
+    this.forwardBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Forward'),
+      html: icon('arrow-right'),
+      onclick: () => this.web && this.web.canGoForward() && this.web.goForward(),
+    });
+    this.reloadBtn = h('button', {
+      class: 'st-source-control fx',
+      title: t('Reload'),
+      html: icon('refresh'),
+      onclick: () => this.web && this.web.reload(),
+    });
+    this.toolbar.append(this.sourceTitle, this.sourceStatus, this.backBtn, this.forwardBtn, this.reloadBtn);
+    this.controls = new FocusList([this.backBtn, this.forwardBtn, this.reloadBtn]);
+    this.scrollY = Number.POSITIVE_INFINITY;
+    this.note = h('div', {
+      class: 'st-source-note',
+      text: t('SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.'),
+    });
+    this.webBox = h('div', { class: 'st-source-webbox loading' });
+    this.web = document.createElement('webview');
+    this.web.className = 'st-source-webview';
+    this.web.setAttribute('partition', 'persist:superpsx');
+    this.web.setAttribute('useragent', navigator.userAgent.replace(/ (?:Electron|ps5[\w-]*)\/\S+/gi, ''));
+    this.web.setAttribute('src', 'https://www.superpsx.com/');
+    this.webBox.append(this.web);
+    this.el.append(this.toolbar, this.note, this.webBox);
+    this.web.addEventListener('dom-ready', () => {
+      this.webBox.classList.remove('loading');
+      this.sourceStatus.textContent = t('Connected');
+      this.web.executeJavaScript('window.scrollY').then((y) => { this.scrollY = Number(y) || 0; }).catch(() => { this.scrollY = 0; });
+      // Keep SuperPSX content in the launcher's Steam-like dark visual language.
+      const skin = `
+        :root { color-scheme: dark !important; }
+        html, body { background: #1b2838 !important; color: #c7d5e0 !important; font-family: Arial, sans-serif !important; }
+        body, #page, .site, .site-content, .content-area, main { background-color: #1b2838 !important; color: #c7d5e0 !important; }
+        header, .site-header, nav, .main-navigation, .wp-block-navigation { background: #171a21 !important; color: #c7d5e0 !important; border-color: #2a475e !important; }
+        article, .post, .entry, .entry-content, .widget, .sidebar, .wp-block-post, .wp-block-group, .card { background-color: #202b38 !important; color: #c7d5e0 !important; border-color: #2a475e !important; border-radius: 6px !important; }
+        h1, h2, h3, h4, .entry-title, .page-title { color: #fff !important; }
+        a { color: #66c0f4 !important; }
+        img { border-radius: 4px !important; }
+        input, select, textarea, button { background-color: #2a475e !important; color: #fff !important; border-color: #3b617c !important; }
+      `;
+      this.web.executeJavaScript(`(() => { const style = document.createElement('style'); style.textContent = ${JSON.stringify(skin)}; document.head.append(style); })()`).catch(() => {});
+    });
+    this.web.addEventListener('did-start-navigation', (e) => {
+      if (e.isMainFrame && !e.isInPlace) {
+        this.webBox.classList.add('loading');
+        this.scrollY = Number.POSITIVE_INFINITY;
+        this.sourceStatus.textContent = t('Loading');
+      }
+    });
+    this.web.addEventListener('did-fail-load', (e) => {
+      if (!e.isMainFrame) return;
+      this.webBox.classList.remove('loading');
+      this.sourceStatus.textContent = t('Connection problem');
+      this.note.textContent = t('SuperPSX could not be loaded. Check your connection and try again.');
+    });
+  }
+
+  get ready() { return true; }
+
+  focus() {
+    this.controls.refocus();
+  }
+
+  blur() {
+    this.controls.blur();
+  }
+
+  handle(action) {
+    if (action === 'left' || action === 'right') {
+      if (this.controls.move(action === 'left' ? -1 : 1)) sfx.move();
+      else sfx.bump();
+      return true;
+    }
+    if (action === 'confirm') {
+      const current = this.controls.current;
+      if (current) current.click();
+      return true;
+    }
+    if (action === 'down' || action === 'up') {
+      if (action === 'up' && this.scrollY <= 0) return 'up';
+      const delta = action === 'down' ? 620 : -620;
+      this.web.executeJavaScript(`window.scrollBy(0, ${delta}); window.scrollY`)
+        .then((y) => { this.scrollY = Number(y) || 0; })
+        .catch(() => {});
+      return true;
+    }
+    return false;
+  }
+}
 
 const BROWSE_SORTS = [
   { value: 'topSellers', label: 'Top Sellers' },
@@ -673,7 +779,9 @@ export class StoreView {
   makePage(key) {
     if (this.pages[key]) return this.pages[key];
     let page;
-    if (key === 'latest') {
+    if (key === 'superpsx') {
+      page = new SuperPSXPage();
+    } else if (key === 'latest') {
       page = new StrandsPage(this, { featured: true });
       const feat = page.add(new Strand({ title: t('Featured'), kind: 'wide', cls: 'featured' }));
       page.fill(feat, storeFeatured().then((items) => ({ items })));

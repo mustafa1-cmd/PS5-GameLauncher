@@ -14,6 +14,8 @@ export const state = {
   notifications: [],
   scan: { active: false },
   downloads: { items: [] }, // Steam updates (main/steamdownloads.js)
+  ps5Emulators: [], // official Windows PS5 emulator projects and their installed releases
+  ps5EmulatorsChecking: false,
   window: { fullscreen: true, focused: true },
 };
 
@@ -76,6 +78,7 @@ export async function loadState() {
   });
   api.captureLast().then((c) => c && !state.lastCapture && (state.lastCapture = c)).catch(() => {});
   api.on('game:exited', (e) => emit('game-exited', e));
+  api.on('ps5emu:progress', (p) => emit('ps5emu:progress', p));
   api.on('downloads:state', (d) => {
     state.downloads = d || { items: [] };
     emit('downloads');

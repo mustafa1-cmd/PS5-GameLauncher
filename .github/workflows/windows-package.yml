@@ -1,0 +1,80 @@
+name: Windows Package
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "main/**"
+      - "renderer/**"
+      - "scripts/**"
+      - "src-tauri/**"
+      - "build/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-package.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "main/**"
+      - "renderer/**"
+      - "scripts/**"
+      - "src-tauri/**"
+      - "build/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-package.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows-package:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install NSIS
+        uses: negrutiu/nsis-install@v2
+        with:
+          distro: official
+          register-path: true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Rust Windows release
+        run: npm run dist:rust
+
+      - name: Verify installer, portable ZIP and update metadata
+        run: node scripts/verify-rust-release.js
+
+      - name: Upload Setup.exe only
+        uses: actions/upload-artifact@v6
+        with:
+          name: PS5-Game-Launcher-Setup-EXE
+          path: dist/rust/*Setup*.exe
+          if-no-files-found: error
+          retention-days: 14

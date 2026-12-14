@@ -16,6 +16,7 @@ const { DiscordBridge } = require('./discord');
 const { SteamFriends } = require('./steamfriends');
 const { SteamAchievements } = require('./achievements');
 const { Updater } = require('./updater');
+const { Ps5EmulatorManager } = require('./ps5emulators');
 const { OverlayManager } = require('./overlay');
 const { GameMonitor } = require('./gamemonitor');
 const { SoundPacks } = require('./soundpacks');
@@ -198,6 +199,7 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 const WEBVIEWS = {
   'persist:sgdb': { start: /^https:\/\/(www\.)?steamgriddb\.com\//i, hosts: /^(?:www\.)?steamgriddb\.com$|^steamcommunity\.com$|^(?:[a-z0-9-]+\.)*steampowered\.com$/i },
   'persist:discord': { start: /^https:\/\/discord\.com\/developers\//i, hosts: /^(?:www\.)?discord\.com$/i },
+  'persist:superpsx': { start: /^https:\/\/(www\.)?superpsx\.com\//i, hosts: /^(?:www\.)?superpsx\.com$/i },
 };
 function webviewAllowed(kind, url) {
   try {
@@ -207,6 +209,8 @@ function webviewAllowed(kind, url) {
     return false;
   }
 }
+const blockedDownloadSessions = new WeakSet();
+
 function guardWebviews(contents) {
   contents.on('will-attach-webview', (e, prefs, params) => {
     delete prefs.preload;
@@ -221,10 +225,14 @@ function guardWebviews(contents) {
   contents.on('did-attach-webview', (_e, guest) => {
     const part = Object.keys(WEBVIEWS).find((p) => session.fromPartition(p) === guest.session);
     const kind = part ? WEBVIEWS[part] : { hosts: /^$/ };
+    if (part === 'persist:superpsx' && !blockedDownloadSessions.has(guest.session)) {
+      blockedDownloadSessions.add(guest.session);
+      guest.session.on('will-download', (_event, item) => item.cancel());
+    }
     guest.on('will-navigate', (e, url) => {
       if (webviewAllowed(kind, url)) return;
       e.preventDefault();
-      if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+      if (part !== 'persist:superpsx' && /^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
     });
     // (The page itself; what its frames load, Discord's captcha say, is theirs.)
     guest.on('will-redirect', (e, url, _inPlace, isMainFrame) => {
@@ -233,7 +241,7 @@ function guardWebviews(contents) {
     // A page asking for a new window (Steam's sign-in, say): in this same view when allowed.
     guest.setWindowOpenHandler(({ url }) => {
       if (webviewAllowed(kind, url)) guest.loadURL(url).catch(() => {});
-      else if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+      else if (part !== 'persist:superpsx' && /^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
       return { action: 'deny' };
     });
     guest.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
@@ -332,6 +340,7 @@ function start() {
   const steamFriends = new SteamFriends({ file: path.join(dataDir, 'steamfriends.json'), send, system });
   const achievements = new SteamAchievements({ send, friends: steamFriends, library, enabled: () => settings.data.steamAchievements !== false });
   const updater = new Updater({ send, settings });
+  const ps5Emulators = new Ps5EmulatorManager({ app, shell, send, dataDir: path.join(dataDir, 'PS5Emulators') });
   const ytdlp = new YtDlp({ dataDir, settings, send });
   const themeMusic = new ThemeMusic({ dataDir, ytdlp, send });
   // Game theme music starts on when setup installed yt-dlp (its Extras page);
@@ -1129,6 +1138,10 @@ function start() {
     }
     return out;
   }
+  ipcMain.handle('ps5emu:state', () => ps5Emulators.state());
+  ipcMain.handle('ps5emu:install', (_e, id) => ps5Emulators.install(id));
+  ipcMain.handle('ps5emu:openFolder', (_e, id) => ps5Emulators.openFolder(id));
+  ipcMain.handle('ps5emu:launch', (_e, id, exe, game) => ps5Emulators.launch(id, exe, game));
   ipcMain.handle('emulators:info', () => emulatorInfo());
   // The controllers connected now, for the players' choices.
   ipcMain.handle('emulators:pads', async () => emulators.describePads(await system.request('gamepads', {}, 4000).catch(() => [])));
@@ -1597,7 +1610,7 @@ function start() {
   ipcMain.handle('cache:size', () => library.cacheSize());
   ipcMain.handle('app:dataDir', () => dataDir);
   ipcMain.handle('app:openExternal', (_e, url) => {
-    if (/^(steam:\/\/|discord:\/\/|com\.epicgames\.launcher:\/\/(store|apps)\/|https:\/\/(store\.steampowered\.com|store\.epicgames\.com|www\.steamgriddb\.com|discord\.com\/developers|steamcommunity\.com\/dev\/apikey|github\.com\/nefarius\/HidHide|github\.com\/Alia5\/VIIPER|obsproject\.com)\/?)/.test(String(url))) {
+    if (/^(steam:\/\/|discord:\/\/|com\.epicgames\.launcher:\/\/(store|apps)\/|https:\/\/(store\.steampowered\.com|store\.epicgames\.com|www\.steamgriddb\.com|discord\.com\/developers|steamcommunity\.com\/dev\/apikey|github\.com\/nefarius\/HidHide|github\.com\/Alia5\/VIIPER|obsproject\.com|www\.superpsx\.com)\/?)/.test(String(url))) {
       return shell.openExternal(url);
     }
     return null;

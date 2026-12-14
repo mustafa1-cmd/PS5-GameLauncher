@@ -749,3 +749,92 @@ body.reduce-motion .st-grid-wrap,
 body.reduce-motion .sa-scroller {
   transition: none;
 }
+
+
+/* SuperPSX source: a guarded, read-only webview inside the Steam-style store. */
+.st-page.st-source-page {
+  top: 25.2rem;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2.4rem 17.2rem 4rem;
+  box-sizing: border-box;
+  gap: 1.4rem;
+}
+.st-source-note {
+  flex: none;
+  font-size: 1.6rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.st-source-webbox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: #111820;
+}
+.st-source-webview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.st-source-webbox.loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,.07) 45%, transparent 65%);
+  animation: stSourceLoading 1.3s linear infinite;
+}
+@keyframes stSourceLoading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+
+/* Source toolbar and browser controls, kept within the store's native frame. */
+.st-source-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.8rem;
+}
+.st-source-title {
+  margin-right: 0.8rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+.st-source-status {
+  margin-right: auto;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.4rem;
+  background: rgba(102, 192, 244, 0.12);
+  color: #8fcaed;
+  font-size: 1.35rem;
+}
+.st-source-control {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.4rem;
+  color: #c7d5e0;
+  background: #202b38;
+  --fx-r: 0.4rem;
+  --fx-gap: 0.3rem;
+}
+.st-source-control svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.st-source-control.focused {
+  color: #fff;
+  background: #2a475e;
+}

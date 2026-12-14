@@ -1307,6 +1307,15 @@ export function buildSchema(router) {
       sections: [
         { label: 'System Software', items: updateItems, onEnter: () => loadUpdate() },
         {
+          label: 'Game Sources',
+          items: () => [
+            {
+              type: 'note',
+              label: 'SuperPSX is now inside Store. Open Store and choose the SuperPSX tab. The embedded source is read-only; downloads and external redirects are blocked.',
+            },
+          ],
+        },
+        {
           label: 'Language and Font',
           items: () => [
             {

@@ -381,7 +381,7 @@ body.reduce-motion .si-desc {
 }
 
 .si-value.path {
-  direction: rtl;
+  direction: ltr;
   text-align: left;
   display: block;
 }
