@@ -46,8 +46,9 @@ function selectWindowsAsset(release, id) {
   const assets = Array.isArray(release && release.assets) ? release.assets : [];
   const asset = assets.find((item) => project.asset(String(item.name || '')));
   if (!asset) throw new Error('No official Windows x64 archive was attached to ' + project.name + "'s latest release.");
-  if (!/^https:\/\/github\.com\//i.test(String(asset.browser_download_url || ''))) {
-    throw new Error('The release asset is not hosted on the official GitHub download domain.');
+  const officialReleasePrefix = 'https://github.com/' + project.repo + '/releases/download/';
+  if (!String(asset.browser_download_url || '').startsWith(officialReleasePrefix)) {
+    throw new Error('The release asset is not hosted in this project’s official GitHub Releases.');
   }
   const digest = String(asset.digest || '');
   if (!/^sha256:[a-f0-9]{64}$/i.test(digest)) {
