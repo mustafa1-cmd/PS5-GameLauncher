@@ -11,7 +11,6 @@ use std::{
     process::Command,
 };
 use tauri::{AppHandle, Manager};
-use tokio::io::AsyncWriteExt;
 use std::os::windows::process::CommandExt;
 
 struct Project {
