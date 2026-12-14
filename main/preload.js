@@ -150,6 +150,7 @@ contextBridge.exposeInMainWorld('api', {
   ps5EmulatorsState: invoke('ps5emu:state'),
   ps5EmulatorsInstall: invoke('ps5emu:install'),
   ps5EmulatorsOpenFolder: invoke('ps5emu:openFolder'),
+  ps5EmulatorsLaunch: invoke('ps5emu:launch'),
   openExternal: invoke('app:openExternal'),
   windowAction: invoke('window:action'),
   clipboardText: invoke('clipboard:text'),
