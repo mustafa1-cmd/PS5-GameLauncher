@@ -64,6 +64,9 @@ jobs:
       - name: Build Rust Windows release
         run: npm run dist:rust
 
+      - name: Verify installer, portable ZIP and update metadata
+        run: node scripts/verify-rust-release.js
+
       - name: Upload Rust Windows packages
         uses: actions/upload-artifact@v4
         with:
