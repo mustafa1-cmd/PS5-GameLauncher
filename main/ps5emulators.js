@@ -237,8 +237,12 @@ class Ps5EmulatorManager {
     const destination = path.join(base, tag);
     const existing = await fs.promises.stat(destination).catch(() => null);
     if (existing && existing.isDirectory()) {
-      await fs.promises.writeFile(path.join(base, 'current.json'), JSON.stringify({ tag }, null, 2));
-      return { id, name: project.name, version: tag, dir: destination, alreadyInstalled: true };
+      if (await hasWindowsExecutable(destination)) {
+        await fs.promises.writeFile(path.join(base, 'current.json'), JSON.stringify({ tag }, null, 2));
+        return { id, name: project.name, version: tag, dir: destination, alreadyInstalled: true };
+      }
+      // A previous interrupted or invalid install must not be treated as ready.
+      await fs.promises.rm(destination, { recursive: true, force: true });
     }
 
     await fs.promises.mkdir(base, { recursive: true });
