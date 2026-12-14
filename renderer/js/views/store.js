@@ -611,6 +611,8 @@ class SuperPSXPage {
       onclick: () => this.web && this.web.reload(),
     });
     this.toolbar.append(this.sourceTitle, this.sourceStatus, this.backBtn, this.forwardBtn, this.reloadBtn);
+    this.controls = new FocusList([this.backBtn, this.forwardBtn, this.reloadBtn]);
+    this.scrollY = Number.POSITIVE_INFINITY;
     this.note = h('div', {
       class: 'st-source-note',
       text: t('SuperPSX is shown here as a read-only source. Downloads and links to other domains are blocked in the launcher.'),
@@ -626,6 +628,7 @@ class SuperPSXPage {
     this.web.addEventListener('dom-ready', () => {
       this.webBox.classList.remove('loading');
       this.sourceStatus.textContent = t('Connected');
+      this.web.executeJavaScript('window.scrollY').then((y) => { this.scrollY = Number(y) || 0; }).catch(() => { this.scrollY = 0; });
       // Keep SuperPSX content in the launcher's Steam-like dark visual language.
       const skin = `
         :root { color-scheme: dark !important; }
@@ -643,6 +646,7 @@ class SuperPSXPage {
     this.web.addEventListener('did-start-navigation', (e) => {
       if (e.isMainFrame && !e.isInPlace) {
         this.webBox.classList.add('loading');
+        this.scrollY = Number.POSITIVE_INFINITY;
         this.sourceStatus.textContent = t('Loading');
       }
     });
@@ -655,9 +659,36 @@ class SuperPSXPage {
   }
 
   get ready() { return true; }
-  focus() {}
-  blur() {}
-  handle(action) { return action === 'up' ? 'up' : false; }
+
+  focus() {
+    this.controls.refocus();
+  }
+
+  blur() {
+    this.controls.blur();
+  }
+
+  handle(action) {
+    if (action === 'left' || action === 'right') {
+      if (this.controls.move(action === 'left' ? -1 : 1)) sfx.move();
+      else sfx.bump();
+      return true;
+    }
+    if (action === 'confirm') {
+      const current = this.controls.current;
+      if (current) current.click();
+      return true;
+    }
+    if (action === 'down' || action === 'up') {
+      if (action === 'up' && this.scrollY <= 0) return 'up';
+      const delta = action === 'down' ? 620 : -620;
+      this.web.executeJavaScript(`window.scrollBy(0, ${delta}); window.scrollY`)
+        .then((y) => { this.scrollY = Number(y) || 0; })
+        .catch(() => {});
+      return true;
+    }
+    return false;
+  }
 }
 
 const BROWSE_SORTS = [
