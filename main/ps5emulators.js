@@ -265,7 +265,7 @@ class Ps5EmulatorManager {
     const exe = await fs.promises.realpath(String(executable || '')).catch(() => null);
     if (!exe || !exe.toLowerCase().endsWith('.exe')) throw new Error('Choose a valid Windows executable.');
     const relative = path.relative(root, exe);
-    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('The selected program must be inside this emulator installation folder.');
+    if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('The selected program must be inside this emulator installation folder.');
     const stat = await fs.promises.stat(exe);
     if (!stat.isFile()) throw new Error('The selected program is not a file.');
 
