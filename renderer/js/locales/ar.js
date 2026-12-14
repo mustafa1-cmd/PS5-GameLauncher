@@ -736,4 +736,5 @@ export default {
   "Connection problem": "مشكلة في الاتصال",
   "Connected": "متصل",
   "Loading": "جارٍ التحميل",
+  "SuperPSX is now inside Store. Open Store and choose the SuperPSX tab. The embedded source is read-only; downloads and external redirects are blocked.": "أصبح SuperPSX داخل المتجر. افتح المتجر واختر تبويب SuperPSX. المصدر مخصص للتصفح فقط؛ التنزيلات والانتقال إلى نطاقات خارجية محظوران.",
 };
