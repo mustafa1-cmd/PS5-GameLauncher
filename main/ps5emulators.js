@@ -125,6 +125,7 @@ class Ps5EmulatorManager {
           publishedAt: release.published_at || null,
           size: asset.size,
           installedVersion: installed && installed.version,
+          installedDir: installed && installed.dir,
           installed: !!installed,
           updateAvailable: !!installed && installed.version !== release.tag_name,
         };
@@ -137,6 +138,7 @@ class Ps5EmulatorManager {
           latestVersion: null,
           releaseUrl: 'https://github.com/' + project.repo + '/releases',
           installedVersion: installed && installed.version,
+          installedDir: installed && installed.dir,
           installed: !!installed,
           updateAvailable: false,
           error: String(error.message || error),
@@ -253,6 +255,40 @@ class Ps5EmulatorManager {
     } finally {
       await fs.promises.rm(archive, { force: true }).catch(() => {});
     }
+  }
+
+  async launch(id, executable, gamePath = null) {
+    const project = this.project(id);
+    const installed = await this.installed(project);
+    if (!installed) throw new Error(project.name + ' is not installed.');
+    const root = await fs.promises.realpath(installed.dir);
+    const exe = await fs.promises.realpath(String(executable || '')).catch(() => null);
+    if (!exe || !exe.toLowerCase().endsWith('.exe')) throw new Error('Choose a valid Windows executable.');
+    const relative = path.relative(root, exe);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('The selected program must be inside this emulator installation folder.');
+    const stat = await fs.promises.stat(exe);
+    if (!stat.isFile()) throw new Error('The selected program is not a file.');
+
+    const args = [];
+    if (project.id === 'sharpemu') {
+      const game = await fs.promises.realpath(String(gamePath || '')).catch(() => null);
+      if (!game) throw new Error('Choose a PS5 game file you are legally entitled to use.');
+      const gameExt = path.extname(game).toLowerCase();
+      if (!['.bin', '.pkg', '.exfat', '.zar'].includes(gameExt)) {
+        throw new Error('SharpEmu accepts eboot.bin, .pkg, .exfat or .zar files.');
+      }
+      if (!(await fs.promises.stat(game)).isFile()) throw new Error('The selected PS5 game path is not a file.');
+      args.push(game, '--log-to-file');
+    }
+    const child = require('child_process').spawn(exe, args, {
+      cwd: path.dirname(exe),
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false,
+    });
+    child.once('error', () => {});
+    child.unref();
+    return { id, executable: exe, game: gamePath || null, started: true };
   }
 
   async openFolder(id) {
