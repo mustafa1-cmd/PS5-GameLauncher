@@ -185,4 +185,5 @@ export default {
   "The emulator is open. Choose your legally obtained games in its own interface.": "تم فتح المحاكي. اختر ألعابك التي تملكها قانونياً من داخل واجهته.",
   "Couldn’t start {name}": "تعذّر تشغيل {name}",
   "Check for PS5 Emulator Updates": "التحقق من تحديثات محاكيات PS5"
+  "Already up to date · {v}": "أحدث إصدار مثبت بالفعل · {v}"
 };
