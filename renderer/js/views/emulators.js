@@ -816,6 +816,7 @@ export function emulatorItems() {
     { type: 'header', label: 'PlayStation', busy: finding || !!state.emulatorsBusy },
     ...ps.map(cardRow),
     { type: 'header', label: 'Experimental PS5 Projects' },
+    { type: 'action', icon: 'refresh', label: 'Check for PS5 Emulator Updates', value: state.ps5EmulatorsChecking ? t('Checking…') : '', disabled: !!state.ps5EmulatorsChecking || finding, run: async () => { state.ps5EmulatorsChecking = true; emit('emulators'); try { await loadPs5Emulators(); } finally { state.ps5EmulatorsChecking = false; emit('emulators'); } } },
     ...PS5_PROJECTS.map((project) => ({
       type: 'action',
       icon: 'download',
