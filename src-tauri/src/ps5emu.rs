@@ -145,6 +145,7 @@ pub async fn state(app: &AppHandle) -> Result<Value, String> {
                     "publishedAt": release["published_at"].as_str(),
                     "size": asset["size"].as_u64().unwrap_or(0),
                     "installedVersion": installed_version,
+                    "installedDir": current.as_ref().map(|v| v.1.to_string_lossy().to_string()),
                     "installed": current.is_some(),
                     "updateAvailable": current.as_ref().is_some_and(|v| v.0 != latest),
                 }));
@@ -157,6 +158,7 @@ pub async fn state(app: &AppHandle) -> Result<Value, String> {
                     "latestVersion": Value::Null,
                     "releaseUrl": format!("https://github.com/{}/releases", p.repo),
                     "installedVersion": current.as_ref().map(|v| v.0.clone()),
+                    "installedDir": current.as_ref().map(|v| v.1.to_string_lossy().to_string()),
                     "installed": current.is_some(),
                     "updateAvailable": false,
                     "error": error,
@@ -296,6 +298,36 @@ fn now_unix_ms() -> u128 {
     // Millisecond precision is sufficient for an installation manifest.
     let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
     millis
+}
+
+pub fn launch(app: &AppHandle, id: &str, executable: &str, game_path: &str) -> Result<Value, String> {
+    let p = project(id)?;
+    let base = data_dir(app)?;
+    let (_, root) = installed(p, &base).ok_or_else(|| format!("{} is not installed.", p.name))?;
+    let root = root.canonicalize().map_err(|e| e.to_string())?;
+    let exe = PathBuf::from(executable).canonicalize().map_err(|_| "Choose a valid Windows executable.".to_string())?;
+    if !exe.is_file() || !exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
+        return Err("Choose a valid Windows executable.".into());
+    }
+    if !exe.starts_with(&root) {
+        return Err("The selected program must be inside this emulator installation folder.".into());
+    }
+
+    let mut command = Command::new(&exe);
+    command.current_dir(exe.parent().unwrap_or(&root));
+    if p.id == "sharpemu" {
+        let game = PathBuf::from(game_path).canonicalize().map_err(|_| "Choose a PS5 game file you are legally entitled to use.".to_string())?;
+        let extension = game.extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
+        if !["bin", "pkg", "exfat", "zar"].contains(&extension.as_str()) {
+            return Err("SharpEmu accepts eboot.bin, .pkg, .exfat or .zar files.".into());
+        }
+        if !game.is_file() {
+            return Err("The selected PS5 game path is not a file.".into());
+        }
+        command.arg(&game).arg("--log-to-file");
+    }
+    command.spawn().map_err(|e| format!("Could not start {}: {e}", p.name))?;
+    Ok(json!({ "id": p.id, "executable": exe.to_string_lossy(), "started": true }))
 }
 
 pub fn open_folder(app: &AppHandle, id: &str) -> Result<Value, String> {
