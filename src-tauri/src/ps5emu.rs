@@ -313,7 +313,11 @@ pub async fn install(app: &AppHandle, id: &str) -> Result<Value, String> {
         "tag": tag,
         "installedAtUnixMs": now_unix_ms(),
     })).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-    fs::rename(&manifest_tmp, project_dir.join("current.json")).map_err(|e| e.to_string())?;
+    let manifest_path = project_dir.join("current.json");
+    if manifest_path.exists() {
+        fs::remove_file(&manifest_path).map_err(|e| e.to_string())?;
+    }
+    fs::rename(&manifest_tmp, &manifest_path).map_err(|e| e.to_string())?;
     let _ = fs::remove_file(&archive);
     progress(app, p.id, "complete", Some(1.0), "Installation complete");
     Ok(json!({ "id": p.id, "name": p.name, "version": tag, "dir": destination.to_string_lossy(), "alreadyInstalled": false }))
