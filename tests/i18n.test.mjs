@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+globalThis.document = { documentElement: {} };
+
+test('Arabic locale sets RTL direction and translates core labels', async () => {
+  const i18n = await import('../renderer/js/i18n.js');
+  i18n.setLanguage('ar');
+  assert.equal(i18n.language(), 'ar');
+  assert.equal(document.documentElement.lang, 'ar');
+  assert.equal(document.documentElement.dir, 'rtl');
+  assert.equal(i18n.t('Settings'), 'الإعدادات');
+  assert.equal(i18n.t('System Software'), 'برنامج النظام');
+});
+
+test('switching away from Arabic restores LTR direction', async () => {
+  const i18n = await import('../renderer/js/i18n.js');
+  i18n.setLanguage('en');
+  assert.equal(i18n.language(), 'en');
+  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(document.documentElement.dir, 'ltr');
+  assert.equal(i18n.t('Settings'), 'Settings');
+});
