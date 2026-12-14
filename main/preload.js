@@ -147,6 +147,9 @@ contextBridge.exposeInMainWorld('api', {
   emulatorsSet: invoke('emulators:set'),
   emulatorsRemove: invoke('emulators:remove'),
   emulatorsPads: invoke('emulators:pads'),
+  ps5EmulatorsState: invoke('ps5emu:state'),
+  ps5EmulatorsInstall: invoke('ps5emu:install'),
+  ps5EmulatorsOpenFolder: invoke('ps5emu:openFolder'),
   openExternal: invoke('app:openExternal'),
   windowAction: invoke('window:action'),
   clipboardText: invoke('clipboard:text'),
@@ -160,7 +163,7 @@ contextBridge.exposeInMainWorld('api', {
   pathForFile: (file) => webUtils.getPathForFile(file),
 
   on(channel, cb) {
-    const allowed = ['library:changed', 'scan:progress', 'notify', 'game:exited', 'game:running', 'window:state', 'settings:changed', 'discord:state', 'steamfriends:state', 'achievements:changed', 'update:state', 'ytdlp:state', 'theme:fetch', 'navigate', 'pad:action', 'pad:stick', 'overlay:open', 'overlay:close', 'overlay:hidden', 'overlay:toast', 'game:started', 'discord:message', 'discord:chat', 'passthrough:state', 'dualsense:state', 'storage:changed', 'capture:state', 'capture:saved', 'app:sleep', 'downloads:state'];
+    const allowed = ['library:changed', 'scan:progress', 'notify', 'game:exited', 'game:running', 'window:state', 'settings:changed', 'discord:state', 'steamfriends:state', 'achievements:changed', 'update:state', 'ytdlp:state', 'theme:fetch', 'navigate', 'pad:action', 'pad:stick', 'overlay:open', 'overlay:close', 'overlay:hidden', 'overlay:toast', 'game:started', 'discord:message', 'discord:chat', 'passthrough:state', 'dualsense:state', 'storage:changed', 'capture:state', 'capture:saved', 'app:sleep', 'downloads:state', 'ps5emu:progress'];
     if (!allowed.includes(channel)) return () => {};
     const fn = (_e, payload) => cb(payload);
     ipcRenderer.on(channel, fn);
