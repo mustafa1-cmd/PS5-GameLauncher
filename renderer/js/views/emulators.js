@@ -25,7 +25,7 @@ const errText = (err) => String((err && err.message) || err).replace(/^Error inv
 const PS5_PROJECTS = [
   { id: 'kytyps5', name: 'KytyPS5', repo: 'KytyPS5/KytyPS5', summary: 'Open-source PS5 translation layer. Early-stage compatibility.' },
   { id: 'sharpemu', name: 'SharpEmu', repo: 'sharpemu/sharpemu', summary: 'Experimental PS5 emulator for Windows x64; requires Vulkan.' },
-  { id: 'ps5pcem', name: 'PS5PCEM', repo: 'iStark/PS5PCEM', summary: 'Experimental PS5 emulator with a Windows x64 portable build.' },
+  { id: 'ps5pcem', name: 'PS5PCEM', repo: 'iStark/PS5PCEM', summary: 'Early PS5 prototype. Windows 10 2004+, x86-64-v3 CPU (AVX2, BMI2 and FMA), and Vulkan 1.2 are required.' },
 ];
 
 const ps5InstallBusy = new Set();
@@ -137,6 +137,8 @@ async function openPs5ProjectMenu(project, anchor) {
       icon: 'download',
       disabled: true,
     });
+  } else if (current.installed && current.latestVersion && !current.updateAvailable) {
+    items.push({ label: t('Already up to date · {v}', { v: current.installedVersion }), icon: 'check', disabled: true });
   } else if (!current.error && current.latestVersion) {
     const size = current.size ? ' · ' + Math.ceil(current.size / 1048576) + ' MB' : '';
     items.push({
