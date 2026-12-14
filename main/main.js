@@ -243,7 +243,7 @@ function guardWebviews(contents) {
       if (webviewAllowed(kind, url)) guest.loadURL(url).catch(() => {});
       else if (part !== 'persist:superpsx' && /^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
       return { action: 'deny' };
-    });;;
+    });
     guest.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     // Passkeys: a page can still ask for one without PublicKeyCredential (the
     // switch above). DevTools' virtual authenticators take those requests in
