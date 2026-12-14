@@ -6090,7 +6090,7 @@ namespace PS5GameLauncher
             if (p == null) return;
             int o = -1;
             if (!p.Bluetooth && b[0] == 0x01 && n >= 64) o = 1;
-            else if (p.Bluetooth && b[0] == 0x31 && n >= 65) o = 2;
+            else if (p.Bluetooth && b[0] == 0x31 && n >= 56) o = 2; // report bytes 54–55 hold battery/status
             else if (p.Bluetooth && b[0] == 0x01) AskFullReports(p);
             if (o > 0)
             {
