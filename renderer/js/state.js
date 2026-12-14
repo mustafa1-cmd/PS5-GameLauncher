@@ -76,6 +76,7 @@ export async function loadState() {
   });
   api.captureLast().then((c) => c && !state.lastCapture && (state.lastCapture = c)).catch(() => {});
   api.on('game:exited', (e) => emit('game-exited', e));
+  api.on('ps5emu:progress', (p) => emit('ps5emu:progress', p));
   api.on('downloads:state', (d) => {
     state.downloads = d || { items: [] };
     emit('downloads');
